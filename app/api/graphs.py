@@ -1,10 +1,13 @@
 """CRUD графов, узлов, рёбер и вопросов."""
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Response
+from fastapi.responses import PlainTextResponse
 
 from app.api.schemas import (
-    EdgeCreate, GraphCreate, GraphSummary, GraphUpdate, NodeCreate, NodeUpdate,
+    EdgeCreate, GraphCreate, ImportRequest, ImportResult, GraphSummary, GraphUpdate, NodeCreate, NodeUpdate,
     QuestionCreate, QuestionUpdate,
 )
 from app.dependencies import get_graph_service
@@ -45,6 +48,26 @@ def update_graph(graph_id: str, body: GraphUpdate, svc: GraphService = Depends(g
 def delete_graph(graph_id: str, svc: GraphService = Depends(get_graph_service)):
     svc.delete_graph(graph_id)
     return Response(status_code=204)
+
+
+# ---------- импорт / экспорт ----------
+@router.post("/graphs/{graph_id}/import", response_model=ImportResult, status_code=201,
+             tags=["Импорт/экспорт"], summary="Импорт Markdown-конспекта")
+def import_markdown(graph_id: str, body: ImportRequest, svc: GraphService = Depends(get_graph_service)):
+    """`graph_id = new` — создаёт НОВЫЙ граф из конспекта.
+    Иначе содержимое существующего графа (узлы, связи, вопросы) ЗАМЕНЯЕТСЯ содержимым
+    конспекта, а накопленные попытки сбрасываются (id узлов меняются)."""
+    return svc.import_markdown(None if graph_id == "new" else graph_id,
+                               body.markdown, body.title, body.missing)
+
+
+@router.get("/graphs/{graph_id}/export", tags=["Импорт/экспорт"],
+            summary="Экспорт графа в Markdown или JSON")
+def export_graph(graph_id: str, format: Literal["md", "json"] = "md",
+                 svc: GraphService = Depends(get_graph_service)):
+    if format == "json":
+        return svc.get_graph(graph_id)
+    return PlainTextResponse(svc.export_markdown(graph_id), media_type="text/markdown; charset=utf-8")
 
 
 # ---------- узлы ----------

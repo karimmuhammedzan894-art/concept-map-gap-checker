@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -75,10 +75,14 @@ class AttemptCreate(BaseModel):
 class ImportRequest(BaseModel):
     markdown: str
     title: str | None = Field(default=None, description="Название графа (по умолчанию из # заголовка)")
-    create_missing: bool = Field(
-        default=False, description="Создать узлы, упомянутые в requires, но не описанные в конспекте")
+    missing: Literal["ask", "create", "skip"] = Field(
+        default="ask",
+        description="Что делать с понятиями из requires, которых нет в конспекте: "
+                    "ask — ничего не сохранять и вернуть список; create — создать узлы; skip — пропустить связи")
 
 
 class ImportResult(BaseModel):
-    graph: dict[str, Any]
+    saved: bool
+    graph_id: str | None = None
     warnings: list[str]
+    missing: list[str]

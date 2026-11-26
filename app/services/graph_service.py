@@ -8,6 +8,8 @@ from pydantic import ValidationError
 
 from app.algorithms.cycles import cycle_created_by_edge
 from app.models import ConceptGraph, Edge, Node, Question
+from app.parsers.markdown_exporter import export_markdown
+from app.parsers.markdown_parser import MarkdownParseError, parse_markdown
 from app.repositories.base import AttemptRepository, GraphRepository
 from app.services.errors import ConflictError, InvalidDataError, NotFoundError
 
@@ -161,3 +163,32 @@ class GraphService:
             raise NotFoundError(f"Вопрос «{question_id}» не найден")
         graph.questions = remaining
         self.graphs.save(graph)
+
+    # ---------- импорт / экспорт ----------
+    def import_markdown(self, graph_id: str | None, markdown: str, title: str | None = None,
+                        missing: str = "ask") -> dict[str, Any]:
+        """Импорт Markdown-конспекта: новый граф (graph_id=None) или замена содержимого
+        существующего. При missing='ask' и ненайденных requires ничего не сохраняется:
+        клиент получает список понятий и предложение создать их."""
+        existing = self.get_graph(graph_id) if graph_id else None
+        try:
+            result = parse_markdown(markdown, "create" if missing == "create" else "skip", title)
+        except MarkdownParseError as e:
+            extra = {"cycle": e.cycle} if e.cycle else {}
+            raise InvalidDataError(str(e), **extra) from e
+        if result.missing and missing == "ask":
+            return {"saved": False, "graph_id": None, "missing": result.missing,
+                    "warnings": result.warnings}
+        graph = result.graph
+        if existing is not None:
+            existing.nodes, existing.edges, existing.questions = graph.nodes, graph.edges, graph.questions
+            if title:
+                existing.title = title
+            graph = existing
+            self.attempts.delete_by_graph(graph.id)   # id узлов поменялись — старые попытки не нужны
+        self.graphs.save(graph)
+        return {"saved": True, "graph_id": graph.id, "missing": result.missing,
+                "warnings": result.warnings}
+
+    def export_markdown(self, graph_id: str) -> str:
+        return export_markdown(self.get_graph(graph_id))

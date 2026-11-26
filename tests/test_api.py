@@ -222,3 +222,56 @@ def test_delete_graph_removes_attempts(client, chain, tmp_path):
 
 def test_unsafe_graph_id(client):
     assert client.get("/api/graphs/..%2Fevil").status_code in (400, 404)
+
+
+MD = """# Веб
+## HTTP
+Протокол.
+Q: Что означает код 404?
+A: не найдено
+## API
+requires: HTTP, Сервер
+Q(self): Что такое API?
+A: интерфейс
+"""
+
+
+def test_import_asks_about_missing_then_creates(client):
+    r = client.post("/api/graphs/new/import", json={"markdown": MD})
+    assert r.status_code == 201
+    body = r.json()
+    assert body["saved"] is False and body["missing"] == ["Сервер"]
+    assert client.get("/api/graphs").json() == []                       # ничего не сохранено
+
+    r = client.post("/api/graphs/new/import", json={"markdown": MD, "missing": "create"})
+    gid = r.json()["graph_id"]
+    g = client.get(f"/api/graphs/{gid}").json()
+    assert {n["title"] for n in g["nodes"]} == {"HTTP", "API", "Сервер"} and len(g["edges"]) == 2
+
+    r = client.post("/api/graphs/new/import", json={"markdown": MD, "missing": "skip"})
+    assert r.json()["saved"] is True and r.json()["warnings"]
+
+
+def test_import_cycle_error(client):
+    r = client.post("/api/graphs/new/import", json={"markdown": "## A\nrequires: B\n## B\nrequires: A\n"})
+    assert r.status_code == 422 and "цикл" in r.json()["detail"] and r.json()["cycle"]
+
+
+def test_import_into_existing_replaces_content(client, chain):
+    gid, _, qs = chain
+    client.post("/api/attempts", json={"graph_id": gid, "question_id": qs["A"], "answer": "ответ", "confidence": 3})
+    r = client.post(f"/api/graphs/{gid}/import", json={"markdown": MD, "missing": "create"})
+    assert r.json()["graph_id"] == gid
+    g = client.get(f"/api/graphs/{gid}").json()
+    assert {n["title"] for n in g["nodes"]} == {"HTTP", "API", "Сервер"}
+    assert client.get(f"/api/graphs/{gid}/attempts").json() == []
+    assert client.post("/api/graphs/nonexistent/import", json={"markdown": MD}).status_code == 404
+
+
+def test_export_md_and_json(client, chain):
+    gid, ids, _ = chain
+    md = client.get(f"/api/graphs/{gid}/export").text
+    assert "## B" in md and "requires: A" in md and md.startswith("# Тест")
+    data = client.get(f"/api/graphs/{gid}/export", params={"format": "json"}).json()
+    assert data["id"] == gid and len(data["nodes"]) == 3
+    assert client.get(f"/api/graphs/{gid}/export", params={"format": "xml"}).status_code == 422
