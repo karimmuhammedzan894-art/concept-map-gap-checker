@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concept Map &amp; Gap Checker</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Concept Map <span>&amp; Gap Checker</span></div>
+    <nav id="tabs" class="tabs">
+      <button data-tab="graphs" class="tab">Мои графы</button>
+      <button data-tab="map" class="tab">Карта понятий</button>
+      <button data-tab="quiz" class="tab">Проверка</button>
+      <button data-tab="report" class="tab">Отчёт о пробелах</button>
+    </nav>
+    <div id="current-graph" class="current-graph"></div>
+  </header>
+
+  <main>
+    <section id="tab-graphs" class="tab-pane"></section>
+    <section id="tab-map" class="tab-pane"></section>
+    <section id="tab-quiz" class="tab-pane"></section>
+    <section id="tab-report" class="tab-pane"></section>
+  </main>
+  <div id="toasts" class="toasts"></div>
+
+  <!-- Cytoscape.js и раскладка dagre (граф «сверху вниз») -->
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
