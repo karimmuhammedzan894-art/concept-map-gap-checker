@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+# Рабочие данные пользователя; эталонные демо лежат в data/demo/
+data/graphs/
+data/attempts/
+*.tmp
+.DS_Store
+.idea/

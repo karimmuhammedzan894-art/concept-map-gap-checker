@@ -1,0 +1,30 @@
+"""Настройки приложения: читаются из переменных окружения / файла .env."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Корень проекта = папка, в которой лежит каталог app/
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+@dataclass(frozen=True)
+class Settings:
+    storage_backend: str  # "json" (в будущем "sql")
+    data_dir: Path        # где лежат JSON-файлы
+
+
+def load_settings() -> Settings:
+    """Читаем .env и собираем настройки. Вызывается при каждом создании репозитория,
+    поэтому тесты могут подменять переменные окружения."""
+    load_dotenv(PROJECT_ROOT / ".env")
+    data_dir = Path(os.getenv("DATA_DIR", "data"))
+    if not data_dir.is_absolute():
+        data_dir = PROJECT_ROOT / data_dir
+    return Settings(
+        storage_backend=os.getenv("STORAGE_BACKEND", "json").lower(),
+        data_dir=data_dir,
+    )
