@@ -84,7 +84,7 @@ def pick_next_question(
 def reason_code(priority: NodePriority, state: MasteryState) -> str:
     """Почему выбран узел: 'suspicion' (проверяем основу после чужой ошибки),
     'unchecked' (ещё не проверялся), 'weak' (слабое знание), 'refresh' (закрепление)."""
-    if priority.culprit_id and priority.suspicion_bonus >= priority.uncertainty_bonus:
+    if priority.culprit_id and priority.suspicion_bonus > 0:   # самая информативная причина
         return "suspicion"
     if state.status == "unchecked":
         return "unchecked"

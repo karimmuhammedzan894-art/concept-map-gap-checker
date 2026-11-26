@@ -1,0 +1,115 @@
+"""CRUD графов, узлов, рёбер и вопросов."""
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, Response
+
+from app.api.schemas import (
+    EdgeCreate, GraphCreate, GraphSummary, GraphUpdate, NodeCreate, NodeUpdate,
+    QuestionCreate, QuestionUpdate,
+)
+from app.dependencies import get_graph_service
+from app.models import ConceptGraph, Edge, Node, Question
+from app.services.graph_service import GraphService
+
+router = APIRouter()
+
+
+def _summary(g: ConceptGraph) -> GraphSummary:
+    return GraphSummary(id=g.id, title=g.title, description=g.description, created_at=g.created_at,
+                        node_count=len(g.nodes), edge_count=len(g.edges),
+                        question_count=len(g.questions))
+
+
+# ---------- графы ----------
+@router.get("/graphs", response_model=list[GraphSummary], tags=["Графы"])
+def list_graphs(svc: GraphService = Depends(get_graph_service)):
+    return [_summary(g) for g in svc.list_graphs()]
+
+
+@router.post("/graphs", response_model=ConceptGraph, status_code=201, tags=["Графы"])
+def create_graph(body: GraphCreate, svc: GraphService = Depends(get_graph_service)):
+    return svc.create_graph(body.title, body.description)
+
+
+@router.get("/graphs/{graph_id}", response_model=ConceptGraph, tags=["Графы"])
+def get_graph(graph_id: str, svc: GraphService = Depends(get_graph_service)):
+    return svc.get_graph(graph_id)
+
+
+@router.put("/graphs/{graph_id}", response_model=ConceptGraph, tags=["Графы"])
+def update_graph(graph_id: str, body: GraphUpdate, svc: GraphService = Depends(get_graph_service)):
+    return svc.update_graph(graph_id, body.model_dump(exclude_unset=True, exclude_none=True))
+
+
+@router.delete("/graphs/{graph_id}", status_code=204, tags=["Графы"])
+def delete_graph(graph_id: str, svc: GraphService = Depends(get_graph_service)):
+    svc.delete_graph(graph_id)
+    return Response(status_code=204)
+
+
+# ---------- узлы ----------
+@router.get("/graphs/{graph_id}/nodes", response_model=list[Node], tags=["Узлы"])
+def list_nodes(graph_id: str, svc: GraphService = Depends(get_graph_service)):
+    return svc.get_graph(graph_id).nodes
+
+
+@router.post("/graphs/{graph_id}/nodes", response_model=Node, status_code=201, tags=["Узлы"])
+def add_node(graph_id: str, body: NodeCreate, svc: GraphService = Depends(get_graph_service)):
+    return svc.add_node(graph_id, body.model_dump())
+
+
+@router.put("/graphs/{graph_id}/nodes/{node_id}", response_model=Node, tags=["Узлы"])
+def update_node(graph_id: str, node_id: str, body: NodeUpdate,
+                svc: GraphService = Depends(get_graph_service)):
+    return svc.update_node(graph_id, node_id, body.model_dump(exclude_unset=True, exclude_none=True))
+
+
+@router.delete("/graphs/{graph_id}/nodes/{node_id}", status_code=204, tags=["Узлы"])
+def delete_node(graph_id: str, node_id: str, svc: GraphService = Depends(get_graph_service)):
+    svc.delete_node(graph_id, node_id)
+    return Response(status_code=204)
+
+
+# ---------- рёбра ----------
+@router.get("/graphs/{graph_id}/edges", response_model=list[Edge], tags=["Рёбра"])
+def list_edges(graph_id: str, svc: GraphService = Depends(get_graph_service)):
+    return svc.get_graph(graph_id).edges
+
+
+@router.post("/graphs/{graph_id}/edges", response_model=Edge, status_code=201, tags=["Рёбра"])
+def add_edge(graph_id: str, body: EdgeCreate, svc: GraphService = Depends(get_graph_service)):
+    return svc.add_edge(graph_id, body.source, body.target)
+
+
+@router.delete("/graphs/{graph_id}/edges/{source}/{target}", status_code=204, tags=["Рёбра"])
+def delete_edge(graph_id: str, source: str, target: str,
+                svc: GraphService = Depends(get_graph_service)):
+    svc.delete_edge(graph_id, source, target)
+    return Response(status_code=204)
+
+
+# ---------- вопросы ----------
+@router.get("/graphs/{graph_id}/questions", response_model=list[Question], tags=["Вопросы"])
+def list_questions(graph_id: str, node_id: str | None = None,
+                   svc: GraphService = Depends(get_graph_service)):
+    qs = svc.get_graph(graph_id).questions
+    return [q for q in qs if node_id is None or q.node_id == node_id]
+
+
+@router.post("/graphs/{graph_id}/questions", response_model=Question, status_code=201,
+             tags=["Вопросы"])
+def add_question(graph_id: str, body: QuestionCreate, svc: GraphService = Depends(get_graph_service)):
+    return svc.add_question(graph_id, body.model_dump(mode="json"))
+
+
+@router.put("/graphs/{graph_id}/questions/{question_id}", response_model=Question, tags=["Вопросы"])
+def update_question(graph_id: str, question_id: str, body: QuestionUpdate,
+                    svc: GraphService = Depends(get_graph_service)):
+    return svc.update_question(graph_id, question_id,
+                               body.model_dump(mode="json", exclude_unset=True, exclude_none=True))
+
+
+@router.delete("/graphs/{graph_id}/questions/{question_id}", status_code=204, tags=["Вопросы"])
+def delete_question(graph_id: str, question_id: str, svc: GraphService = Depends(get_graph_service)):
+    svc.delete_question(graph_id, question_id)
+    return Response(status_code=204)
