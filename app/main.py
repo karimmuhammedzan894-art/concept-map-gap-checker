@@ -1,6 +1,7 @@
 """Точка входа FastAPI. Запуск: uvicorn app.main:app --reload"""
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -9,14 +10,25 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import graphs, study
+from app.config import PROJECT_ROOT, load_settings
+from app.demo import seed_if_empty
+from app.dependencies import get_attempt_repository, get_graph_repository
 from app.repositories.json_repo import StorageError
 from app.services.errors import AppError
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """При первом запуске (пустая папка data/graphs) создаём два демо-графа."""
+    if load_settings().seed_demo:
+        seed_if_empty(PROJECT_ROOT / "data" / "demo", get_graph_repository(), get_attempt_repository())
+    yield
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="Concept Map & Gap Checker",
+    app = FastAPI(lifespan=lifespan, title="Concept Map & Gap Checker",
                   description="Карта понятий и поиск пробелов в знаниях", version="1.0.0")
 
     @app.exception_handler(AppError)

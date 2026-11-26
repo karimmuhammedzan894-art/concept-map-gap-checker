@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 class Settings:
     storage_backend: str  # "json" (в будущем "sql")
     data_dir: Path        # где лежат JSON-файлы
+    seed_demo: bool       # создавать демо-графы при первом запуске
 
 
 def load_settings() -> Settings:
@@ -27,4 +28,5 @@ def load_settings() -> Settings:
     return Settings(
         storage_backend=os.getenv("STORAGE_BACKEND", "json").lower(),
         data_dir=data_dir,
+        seed_demo=os.getenv("SEED_DEMO", "1").lower() not in ("0", "false", "no"),
     )

@@ -10,6 +10,7 @@ from app.main import create_app
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.setenv("STORAGE_BACKEND", "json")
+    monkeypatch.setenv("SEED_DEMO", "0")
     dependencies._build_repositories.cache_clear()
     with TestClient(create_app()) as c:
         yield c
