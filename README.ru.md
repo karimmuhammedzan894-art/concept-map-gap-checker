@@ -144,7 +144,8 @@ app/
   api/               REST-эндпоинты
 static/              фронтенд (index.html, css/, js/)
 data/                graphs/ и attempts/ (ваши данные, в git не попадают), demo/ (эталоны)
-scripts/              reset_demo.py, run.sh, run.bat, start.command (двойной клик на macOS)
+start.command         двойной клик на macOS: запускает сервер и открывает сайт
+scripts/              reset_demo.py, run.sh, run.bat
 docs/                 документ задания, ERD, скриншоты, DEFENSE.md (шпаргалка)
 db/schema.sql         схема PostgreSQL (только проект)
 tests/
