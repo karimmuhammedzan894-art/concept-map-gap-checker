@@ -46,12 +46,11 @@ with sync_playwright() as p:
     page.wait_for_selector(".report-grid")
     shot("05_gap_report.png")
 
-    # 4. concept map with the side panel (graph summary).
-    # NOTE: the panel of a single node is not used here: at the time of writing it shows
-    # "[object HTMLDivElement]" and "null" (bug in static/js/mapTab.js, see the report to the user).
-    page.locator("[data-tab=graphs]").click()
-    page.locator(".graph-card .btn.primary").click()
-    page.wait_for_selector(".map-layout .stats")
+    # 4. concept map with the side panel of one node (the report link opens the map with the node selected)
+    page.locator("[data-tab=report]").click()
+    page.wait_for_selector(".report-grid")
+    page.locator(".report-list a", has_text="Хеш-таблицы").first.click()
+    page.wait_for_selector(".map-layout .qlist")
     page.wait_for_timeout(1500)
     shot("04_concept_map.png")
     browser.close()

@@ -452,7 +452,7 @@ table(["Control", "What it does"], [
     ("Side panel, no node selected", "Graph title, counts of nodes, links and questions, how many nodes are in each status, button \"Начать проверку\" (Start check)."),
     ("Side panel, node selected", "Name, status, importance stars, description, mastery, number of attempts, number of questions, lists \"Нужно знать сначала\" (prerequisites) and \"Нужно для\" (dependents), button \"Проверить этот узел\" (Check this node), and the list of questions."),
 ], [2.3, 4.4])
-figure(SHOTS / "04_concept_map.png", "Output form: the concept map. Green = mastered, yellow = medium, red = gap, grey = not checked, orange dashed border = under suspicion. The side panel shows the graph summary.")
+figure(SHOTS / "04_concept_map.png", "Output form: the concept map. Green = mastered, yellow = medium, red = gap, grey = not checked, orange dashed border = under suspicion. The side panel shows the selected node: status, mastery, prerequisites, dependents and questions.")
 
 H("B. Gap report (Gap report tab)", 3)
 table(["Part", "What it shows"], [

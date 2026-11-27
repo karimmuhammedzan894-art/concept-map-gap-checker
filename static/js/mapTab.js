@@ -172,10 +172,16 @@ function questionDialog(q) {
 }
 
 // ---------- боковая панель ----------
+// replaceChildren сам не умеет вложенные массивы и null (они превращались в текст
+// «[object HTMLDivElement]» и «null»), поэтому сначала выпрямляем и убираем пустое.
+function setSide(...items) {
+  side.replaceChildren(...items.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false));
+}
+
 function renderSide() {
   if (!side) return;
   if (connect) {
-    side.replaceChildren(h('h3', {}, 'Добавление связи'),
+    setSide(h('h3', {}, 'Добавление связи'),
       h('div', { class: 'hint' }, connect.from
         ? ['Пререквизит: ', h('b', {}, nodeById(connect.from).title), '. Теперь выберите понятие, которое от него зависит.']
         : 'Выберите понятие-пререквизит (то, что нужно знать сначала), затем зависимое понятие.'),
@@ -191,7 +197,7 @@ function renderOverview() {
   const g = state.graph;
   const ms = Object.values(state.mastery);
   const count = (s) => ms.filter((m) => m.status === s).length;
-  side.replaceChildren(
+  setSide(
     h('h3', {}, g.title),
     g.description ? h('p', { class: 'small' }, g.description) : null,
     h('div', { class: 'stats' },
@@ -213,7 +219,7 @@ function renderOverview() {
 
 function renderEdgePanel() {
   const a = nodeById(selected.source), b = nodeById(selected.target);
-  side.replaceChildren(h('h3', {}, 'Связь'),
+  setSide(h('h3', {}, 'Связь'),
     h('p', {}, h('b', {}, a.title), ' → ', h('b', {}, b.title)),
     h('p', { class: 'small muted' }, `Чтобы понять «${b.title}», нужно сначала понять «${a.title}».`),
     edit ? h('button', { class: 'btn danger', onclick: async () => {
@@ -230,7 +236,7 @@ function renderNodePanel(node) {
   const questions = g.questions.filter((q) => q.node_id === node.id);
   const link = (n) => h('li', {}, h('a', { href: '#', onclick: (e) => { e.preventDefault(); selected = { type: 'node', id: n.id }; view.select(n.id); renderSide(); } }, n.title));
 
-  side.replaceChildren(
+  setSide(
     h('h3', {}, node.title),
     h('div', { class: 'row' }, h('span', { class: 'chip', style: { background: st.color } }, st.label),
       m.suspicion > 0.05 ? h('span', { class: 'chip', style: { background: '#f97316' } }, 'под подозрением') : null,
