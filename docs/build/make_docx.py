@@ -10,7 +10,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_COLOR_INDEX
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt, RGBColor
+from docx.shared import Cm, Inches, Pt, RGBColor
 
 DOCS = Path(__file__).resolve().parent.parent
 OUT = DOCS / "Assignment_11.2B.docx"
@@ -91,13 +91,24 @@ def bullets(items):
         p.paragraph_format.space_after = Pt(2)
 
 
-def placeholder(text):
-    p = doc.add_paragraph()
-    r = p.add_run(f"[Insert screenshot: {text}]")
-    r.bold = True
-    r.font.highlight_color = WD_COLOR_INDEX.YELLOW
-    p.paragraph_format.space_before = Pt(6)
-    p.paragraph_format.space_after = Pt(12)
+SHOTS = DOCS / "screenshots"
+FIG = [0]
+
+
+def figure(path, caption, width_cm=16):
+    """Picture (about 16 cm wide) with a numbered caption. The picture stays on the same page as its caption."""
+    FIG[0] += 1
+    doc.add_picture(str(path), width=Cm(width_cm))
+    pic = doc.paragraphs[-1]
+    pic.alignment = 1
+    pic.paragraph_format.keep_with_next = True
+    pic.paragraph_format.space_before = Pt(6)
+    cap = doc.add_paragraph()
+    cap.alignment = 1
+    run = cap.add_run(f"Figure {FIG[0]}. {caption}")
+    run.italic = True
+    run.font.size = Pt(9.5)
+    cap.paragraph_format.space_after = Pt(12)
 
 
 def table(headers, rows, widths, font=9.5, header_fill="1F3A5F"):
@@ -338,6 +349,7 @@ t2 = doc.add_paragraph()
 r = t2.add_run("Concept Map & Gap Checker")
 r.font.size = Pt(16)
 P("Prototype, database design, benefits and limits, and requirements", italic=True)
+P("Name: ______________________    Class: ____________    Date: ______________")
 P("Concept Map & Gap Checker is a web app. It turns a topic into a graph of concepts and prerequisites, "
   "asks check questions, and shows which concepts the student knows and where the gaps are. "
   "The app already runs and stores its data in JSON files. A PostgreSQL database will be connected later. "
@@ -377,7 +389,7 @@ table(["Field / button", "Type", "Required", "What it does"], [
     ("Описание (Description)", "Text box", "No", "Short description shown on the graph card."),
     ("Создать (Create)", "Button", "-", "Creates an empty graph and opens the Concept map tab, where the user adds nodes."),
 ], [1.9, 0.9, 0.8, 3.1])
-placeholder("Create graph form (\"Новый пустой граф\") on the My graphs page")
+figure(SHOTS / "01_create_graph.png", "Input form: create an empty graph (the name field holds the example text of the placeholder; nothing is submitted).")
 
 H("B. Markdown import form", 3)
 table(["Field / button", "Type", "Required", "What it does"], [
@@ -391,7 +403,7 @@ table(["Field / button", "Type", "Required", "What it does"], [
 ], [1.9, 1.0, 0.8, 3.0])
 P("After a successful import the form shows a green box with warnings (if any) and the button "
   "\"Открыть карту\" (Open map). If the notes contain a cycle, a red box shows the cycle.")
-placeholder("Markdown import form (\"Импорт из Markdown\") on the My graphs page")
+figure(SHOTS / "02_import.png", "Input form: Markdown import with the example notes inserted.")
 
 H("C. Answer form with confidence selector (Check tab)", 3)
 table(["Element", "Type", "What it does"], [
@@ -412,7 +424,7 @@ table(["Dialog", "Fields"], [
     ("Node (Новый узел / Изменить узел)", "Название понятия (Name, required, 1-200 characters), Описание (Description), Важность (Importance, list 1 to 5, default 3)."),
     ("Question (Новый вопрос / Изменить вопрос)", "Тип вопроса (Type: multiple choice, short answer, self check), Текст вопроса (Question text, required), Варианты ответа (Options, one per line, the right one starts with *; multiple choice only), Правильный (эталонный) ответ (Correct or reference answer; not for multiple choice), Ключевые слова (Keywords, comma separated; short answer only)."),
 ], [2.3, 4.4])
-placeholder("Answer form with the confidence selector in the Check tab (\"Проверка\")")
+figure(SHOTS / "03_answer_form.png", "Input form: a check question with answer options and the confidence selector (1 to 5). The reason for the question is shown above it.")
 
 # ---- 1.2
 H("1.2 Output form", 2)
@@ -440,7 +452,7 @@ table(["Control", "What it does"], [
     ("Side panel, no node selected", "Graph title, counts of nodes, links and questions, how many nodes are in each status, button \"Начать проверку\" (Start check)."),
     ("Side panel, node selected", "Name, status, importance stars, description, mastery, number of attempts, number of questions, lists \"Нужно знать сначала\" (prerequisites) and \"Нужно для\" (dependents), button \"Проверить этот узел\" (Check this node), and the list of questions."),
 ], [2.3, 4.4])
-placeholder("Concept map with coloured nodes and the side panel of one node")
+figure(SHOTS / "04_concept_map.png", "Output form: the concept map. Green = mastered, yellow = medium, red = gap, grey = not checked, orange dashed border = under suspicion. The side panel shows the graph summary.")
 
 H("B. Gap report (Gap report tab)", 3)
 table(["Part", "What it shows"], [
@@ -451,7 +463,7 @@ table(["Part", "What it shows"], [
     ("Не проверено (Not checked)", "Nodes that have no attempts yet."),
     ("Продолжить проверку / Сбросить прогресс (Continue check / Reset progress)", "Go back to the questions, or delete all attempts of this graph."),
 ], [2.7, 4.0])
-placeholder("Gap report (\"Отчёт о пробелах\") with root gaps and review order")
+figure(SHOTS / "05_gap_report.png", "Output form: the gap report with progress, root gaps and review order.")
 
 # ---- 1.3
 H("1.3 Main page prototype", 2)
@@ -464,7 +476,7 @@ table(["Area (top to bottom)", "Content"], [
     ("Lower right", "Markdown import form (see 1.1 B)."),
 ], [2.0, 4.7])
 P("Two demo graphs are created on the first run: \"Основы алгоритмов\" (15 nodes) and \"Как устроен веб-сайт\" (10 nodes).")
-placeholder("Main page \"Мои графы\" (My graphs) with the list of graph cards")
+figure(SHOTS / "06_main_page.png", "Main page (My graphs): the list of graphs with the create and import forms.")
 
 # ================================================================ TASK 2
 new_section(landscape=True)
@@ -477,9 +489,7 @@ H("2.1 ERD", 2)
 P("Entities: Graph, Node, Edge, Question, Attempt. Edge is a junction table with two links to Node "
   "(source and target), so Node to Node is many-to-many through Edge. "
   "PK = primary key, FK = foreign key, 1 = one, N = many. The diagram source is docs/erd.mmd (Mermaid).")
-doc.add_picture(str(DOCS / "erd.png"), width=Inches(8.4))
-doc.paragraphs[-1].alignment = 1
-P("Figure 1. ERD of Concept Map & Gap Checker.", italic=True, size=9)
+figure(DOCS / "erd.png", "ERD of Concept Map & Gap Checker.", width_cm=21)
 
 H("2.2 Relationships between entities", 2)
 table(["#", "Relationship", "Cardinality", "Foreign key", "On delete"], [
