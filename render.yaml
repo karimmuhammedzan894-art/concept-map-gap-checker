@@ -1,0 +1,20 @@
+# Render blueprint (free plan) for the hosted demo. Nothing is deployed from here automatically.
+# The data folder is temporary on the free plan: it is emptied on restart, and the demo graphs
+# are copied from data/demo/ on start whenever the folder is empty (SEED_DEMO=1).
+services:
+  - type: web
+    name: concept-map-gap-checker
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/graphs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8        # change it if Render does not offer this exact version
+      - key: STORAGE_BACKEND
+        value: json
+      - key: DATA_DIR
+        value: /tmp/conceptmap-data
+      - key: SEED_DEMO
+        value: "1"

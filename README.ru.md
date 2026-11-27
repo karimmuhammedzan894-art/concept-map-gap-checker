@@ -33,6 +33,8 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+Быстрый вариант одной командой: `sh scripts/run.sh` (macOS/Linux) или `scripts\run.bat` (Windows). Английское краткое описание — в [README.md](README.md).
+
 После запуска откройте в браузере:
 
 - приложение: <http://127.0.0.1:8000>
@@ -142,7 +144,9 @@ app/
   api/               REST-эндпоинты
 static/              фронтенд (index.html, css/, js/)
 data/                graphs/ и attempts/ (ваши данные, в git не попадают), demo/ (эталоны)
-scripts/reset_demo.py
+scripts/              reset_demo.py, run.sh, run.bat, start.command (двойной клик на macOS)
+docs/                 документ задания, ERD, скриншоты, DEFENSE.md (шпаргалка)
+db/schema.sql         схема PostgreSQL (только проект)
 tests/
 ```
 
