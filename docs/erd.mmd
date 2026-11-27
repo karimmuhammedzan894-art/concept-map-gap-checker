@@ -1,0 +1,49 @@
+%% ERD for Concept Map & Gap Checker (Assignment 11.2B).
+%% Render with:  npx @mermaid-js/mermaid-cli -i docs/erd.mmd -o docs/erd.png
+%% The PNG in this folder was drawn by docs/build/make_erd.py (same content).
+erDiagram
+    GRAPHS    ||--o{ NODES     : "contains"
+    GRAPHS    ||--o{ EDGES     : "contains"
+    GRAPHS    ||--o{ ATTEMPTS  : "records"
+    NODES     ||--o{ EDGES     : "is source of"
+    NODES     ||--o{ EDGES     : "is target of"
+    NODES     ||--o{ QUESTIONS : "has"
+    NODES     ||--o{ ATTEMPTS  : "is tested by"
+    QUESTIONS ||--o{ ATTEMPTS  : "is answered in"
+
+    GRAPHS {
+        varchar64   id PK
+        varchar200  title
+        text        description
+        timestamptz created_at
+    }
+    NODES {
+        varchar64   id PK
+        varchar64   graph_id FK
+        varchar200  title
+        text        description
+        smallint    importance "1 to 5"
+    }
+    EDGES {
+        varchar64   graph_id PK, FK
+        varchar64   source PK, FK "prerequisite node"
+        varchar64   target PK, FK "dependent node"
+    }
+    QUESTIONS {
+        varchar64   id PK
+        varchar64   node_id FK
+        varchar20   type "multiple_choice, short_answer, self_check"
+        text        text
+        jsonb       options
+        text        correct_answer
+        jsonb       keywords
+    }
+    ATTEMPTS {
+        varchar64   id PK
+        varchar64   graph_id FK
+        varchar64   question_id FK
+        varchar64   node_id FK
+        boolean     correct
+        smallint    confidence "1 to 5"
+        timestamptz timestamp
+    }
