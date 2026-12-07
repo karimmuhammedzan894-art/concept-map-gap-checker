@@ -2,6 +2,7 @@
 Run: python docs/build/make_docx.py   (needs python-docx; run make_erd.py first for docs/erd.png)
 The data dictionary and the validation tables are generated from the same COLUMNS data,
 so they cannot disagree with each other. db/schema.sql is written to match them."""
+import re
 from pathlib import Path
 
 from docx import Document
@@ -14,7 +15,19 @@ from docx.shared import Cm, Inches, Pt, RGBColor
 
 DOCS = Path(__file__).resolve().parent.parent
 TEST_COUNT = 139     # number of pytest tests, update when it changes
-OUT = DOCS / "Assignment_11.2B.docx"
+DIAG = DOCS / "diagrams"
+LEARNER = "Karim Mukhammedjan"
+README_TEXT = (DOCS.parent / "README.md").read_text(encoding="utf-8")
+
+
+def readme_link(name):
+    """URL from the line '- Live demo: ...' of README.md, or None while it is still TODO."""
+    m = re.search(rf"^- {name}:\s*(\S+)", README_TEXT, re.M)
+    return m.group(1) if m and m.group(1).startswith("http") else None
+
+
+LIVE_URL, REPO_URL = readme_link("Live demo"), readme_link("Repository")
+OUT = DOCS / "Karim Mukhammedjan - 11.2B.docx"
 
 doc = Document()
 
@@ -96,10 +109,14 @@ SHOTS = DOCS / "screenshots"
 FIG = [0]
 
 
-def figure(path, caption, width_cm=16):
+def figure(path, caption, width_cm=16, height_cm=None):
     """Picture (about 16 cm wide) with a numbered caption. The picture stays on the same page as its caption."""
     FIG[0] += 1
-    doc.add_picture(str(path), width=Cm(width_cm))
+    doc.paragraphs[-1].paragraph_format.keep_with_next = True      # the text before a figure stays with it
+    if height_cm:
+        doc.add_picture(str(path), height=Cm(height_cm))
+    else:
+        doc.add_picture(str(path), width=Cm(width_cm))
     pic = doc.paragraphs[-1]
     pic.alignment = 1
     pic.paragraph_format.keep_with_next = True
@@ -165,15 +182,76 @@ def table(headers, rows, widths, font=9.5, header_fill="1F3A5F"):
     return t
 
 
-def new_section(landscape):
+def new_section(landscape, tb=None):
     s = doc.add_section(WD_SECTION.NEW_PAGE)
     w, h = s.page_width, s.page_height
     if landscape and w < h or (not landscape and w > h):
         s.orientation = WD_ORIENT.LANDSCAPE if landscape else WD_ORIENT.PORTRAIT
         s.page_width, s.page_height = h, w
     s.left_margin = s.right_margin = Inches(0.7 if landscape else 0.9)
-    s.top_margin = s.bottom_margin = Inches(0.7 if landscape else 0.8)
+    s.top_margin = s.bottom_margin = Inches(tb if tb else (0.7 if landscape else 0.8))
     return s
+
+
+def hyperlink(paragraph, url, text):
+    """Clickable link (blue, underlined)."""
+    rid = doc.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), rid)
+    run = OxmlElement("w:r")
+    rpr = OxmlElement("w:rPr")
+    color = OxmlElement("w:color"); color.set(qn("w:val"), "1F4FD8"); rpr.append(color)
+    underline = OxmlElement("w:u"); underline.set(qn("w:val"), "single"); rpr.append(underline)
+    run.append(rpr)
+    t = OxmlElement("w:t"); t.text = text; run.append(t)
+    link.append(run)
+    paragraph._p.append(link)
+
+
+def placeholder_run(paragraph, text):
+    r = paragraph.add_run(text)
+    r.bold = True
+    r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+    return r
+
+
+def code_block(lines):
+    for line in lines:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(0)
+        p.paragraph_format.left_indent = Cm(0.5)
+        r = p.add_run(line)
+        r.font.name = "Courier New"
+        r.font.size = Pt(9.5)
+    doc.add_paragraph().paragraph_format.space_after = Pt(2)
+
+
+def add_field(paragraph, instr):
+    run = paragraph.add_run()
+    for kind, text in (("begin", None), (None, instr), ("end", None)):
+        if kind:
+            el = OxmlElement("w:fldChar"); el.set(qn("w:fldCharType"), kind)
+        else:
+            el = OxmlElement("w:instrText"); el.set(qn("xml:space"), "preserve"); el.text = text
+        run._r.append(el)
+    return run
+
+
+def setup_header_footer():
+    section = doc.sections[0]
+    hp = section.header.paragraphs[0]
+    hr = hp.add_run(f"{LEARNER}  |  11.2B New system implementation  |  Concept Map & Gap Checker")
+    hr.font.size = Pt(9); hr.font.color.rgb = RGBColor(0x56, 0x60, 0x75)
+    fp = section.footer.paragraphs[0]
+    fp.alignment = 1
+    fr = fp.add_run(f"{LEARNER}  |  Page ")
+    fr.font.size = Pt(9)
+    pr = add_field(fp, "PAGE"); pr.font.size = Pt(9)
+    nr = fp.add_run(" of "); nr.font.size = Pt(9)
+    tr = add_field(fp, "NUMPAGES"); tr.font.size = Pt(9)
+
+
+setup_header_footer()
 
 
 # ================================================================ DATA
@@ -340,27 +418,66 @@ ENTITY_INFO = {
     "attempts": ("Attempt", "One answer given by the student."),
 }
 
-# ================================================================ TITLE
+# ================================================================ FIRST PAGE
 t = doc.add_paragraph()
-r = t.add_run("Assignment 11.2B")
+r = t.add_run("11.2B New system implementation")
 r.bold = True
 r.font.size = Pt(24)
 r.font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
-t2 = doc.add_paragraph()
-r = t2.add_run("Concept Map & Gap Checker")
-r.font.size = Pt(16)
-P("Prototype, database design, benefits and limits, and requirements", italic=True)
-P("Name: ______________________    Class: ____________    Date: ______________")
-P("Concept Map & Gap Checker is a web app. It turns a topic into a graph of concepts and prerequisites, "
-  "asks check questions, and shows which concepts the student knows and where the gaps are. "
-  "The app already runs and stores its data in JSON files. A PostgreSQL database will be connected later. "
-  "This document describes the real screens of the app and the planned database.")
+RP(("Learner's name: ", True), (LEARNER, False))
+RP(("Project: ", True), ("Concept Map & Gap Checker", False))
+P("Concept Map & Gap Checker is a web app. It turns a topic or a set of notes into a graph of concepts and prerequisites, "
+  "asks quiz questions, and shows on the graph which concepts the student knows and where the gaps are.")
 
+H("Open the app", 2)
+p = doc.add_paragraph()
+p.add_run("Live demo: ").bold = True
+if LIVE_URL:
+    hyperlink(p, LIVE_URL, LIVE_URL)
+else:
+    placeholder_run(p, "[Insert live demo link]")
+p = doc.add_paragraph()
+p.add_run("Repository: ").bold = True
+if REPO_URL:
+    hyperlink(p, REPO_URL, REPO_URL)
+else:
+    placeholder_run(p, "[Insert repository link]")
+P("The free host can take about a minute to wake up on the first visit.", italic=True, size=10)
+if LIVE_URL:
+    try:
+        import qrcode
+        qr_path = DIAG / "qr_live_demo.png"
+        qrcode.make(LIVE_URL).save(qr_path)
+        doc.add_picture(str(qr_path), width=Cm(3.2))
+        P("Scan to open the live demo.", italic=True, size=9)
+    except ImportError:
+        pass
+
+H("Run locally", 2)
+P("Python 3.11 or newer is needed. In the project folder:")
+code_block(["python3 -m venv .venv && source .venv/bin/activate",
+            "pip install -r requirements.txt",
+            "uvicorn app.main:app"])
+P("Then open http://127.0.0.1:8000 (Windows: use py -3 -m venv .venv and .venv\\Scripts\\activate).")
+
+H("Try it in 2 minutes", 2)
+for step in [
+    "Open the app. On the page \"Graphs\" press \"Open\" on the demo graph \"Algorithm Basics\". All nodes are grey: nothing is checked yet.",
+    "Open the \"Quiz\" tab. Answer 2 or 3 questions. Choose a confidence level (for example 4) before pressing \"Answer\".",
+    "Answer one question wrongly with confidence 5 (pick a wrong option). The result box says \"Wrong\" and \"Sure but wrong\".",
+    "Open the \"Map\" tab. The nodes are coloured; the node you missed is red and its prerequisites have a dashed orange ring. Click the red node.",
+    "Open the \"Report\" tab: see \"Start here\" (root gaps) and \"Review order\".",
+    "Open the \"Explain\" tab, choose the red concept and read \"Next step\".",
+]:
+    doc.add_paragraph(step, style="List Number").paragraph_format.space_after = Pt(2)
+
+doc.add_page_break()
 H("Where to find each marking point", 2)
-table(["Rubric line", "Section"], [
+table(["Marking point (descriptor)", "Where in this document"], [
+    ("Draw DFD and flowchart of the future system", "Design diagrams (DFD and flowcharts), D1 to D4"),
     ("Task 1: develops input form", "1.1 Input form"),
     ("Task 1: develops output form", "1.2 Output form"),
-    ("Task 1: develops prototype of main page", "1.3 Main page prototype"),
+    ("Task 1: develops prototype of main page", "1.3 Prototype of the main page"),
     ("Task 2: creates an ERD", "2.1 ERD"),
     ("Task 2: creates relationships between entities", "2.2 Relationships between entities"),
     ("Task 2: indicates the attributes", "2.3 Attributes"),
@@ -368,20 +485,53 @@ table(["Rubric line", "Section"], [
     ("Task 2: uses suitable data types in each column", "2.5 Data types (and the Data type column in 2.4)"),
     ("Task 2: defines the validation types for each column", "2.6 Validation types"),
     ("Task 2: explains the relationships between tables", "2.7 Explanation of the relationships"),
-    ("Task 3-4: writes down benefits", "Task 3-4, Benefits of the future system"),
-    ("Task 3-4: writes down limits", "Task 3-4, Limits of the future system"),
+    ("Task 3-4: writes down benefits of the future system", "Task 3-4, Benefits of the future system"),
+    ("Task 3-4: writes down limits of the future system", "Task 3-4, Limits of the future system"),
     ("Task 5: defines software requirements", "Task 5, Software requirements"),
     ("Task 5: defines hardware requirements", "Task 5, Hardware requirements"),
 ], [3.6, 3.1])
 
+# ================================================================ DESIGN DIAGRAMS
+new_section(landscape=True)
+H("Design diagrams (DFD and flowcharts)", 1)
+P("The diagrams follow the real code: app/services, app/algorithms and app/parsers. "
+  "Colours show where data is entered (input, blue), processed (grey), stored (orange) and shown (output, green).")
+H("D1 DFD level 0 (context diagram)", 2)
+P("The whole app is one process. The student sends notes and graph edits, answers with confidence, and requests (blue arrows). "
+  "The app returns the map with status colours, the next question with its reason and result, the gap report and explanations (green arrows). "
+  "The optional LLM service only gets concept titles and descriptions and returns plain text; it never sees the answers.")
+figure(DIAG / "dfd_level0.png", "DFD level 0 (Gane-Sarson notation).", width_cm=22)
+doc.add_page_break()
+H("D2 DFD level 1", 2)
+P("There are four processes: 1.0 import and manage graphs, 2.0 quiz and check answers, 3.0 calculate mastery, suspicion and gaps, 4.0 explain. "
+  "Orange arrows show stored data: D1 Graphs (nodes, links, questions), D2 Attempts (every answer with confidence and time), "
+  "D3 Explanation cache (AI texts). Mastery, suspicion and gaps are not stored; process 3.0 calculates them from D1 and D2 each time.")
+figure(DIAG / "dfd_level1.png", "DFD level 1 (Gane-Sarson notation), same symbols as level 0.", width_cm=20.5)
+
+new_section(landscape=False, tb=0.6)
+H("D3 Flowchart: answering a quiz question", 2)
+P("One loop of the quiz. Input: the answer and the confidence. Processing: choosing the question, checking the answer, recomputing mastery, "
+  "partial credit or suspicion on prerequisites. Storage: the saved attempt. Output: the question with its reason and the result with the recoloured map. "
+  "The decision \"Continue?\" returns to the choice of the next question.")
+figure(DIAG / "flow_answer.png", "Flowchart: answering a quiz question (input, processing, storage, output).", height_cm=19.2)
+doc.add_page_break()
+H("D4 Flowchart: importing Markdown notes", 2)
+P("The notes are entered, parsed, checked and saved. Three decisions can stop the import with an output instead of saving: "
+  "no concepts, a cycle in requires:, or missing concepts when the policy is \"ask\". Only a clean import reaches storage.")
+figure(DIAG / "flow_import.png", "Flowchart: importing Markdown notes.", height_cm=19.2)
+
+new_section(landscape=False)
+
 # ================================================================ TASK 1
 H("Task 1. Prototype", 1)
 P("The prototype is the working app. All screens are in one page with five tabs: Graphs, Map, Quiz, Report, Explain. "
-  "The names below are the labels shown in the app.")
+  "The names below are the labels shown in the app, and the screenshots were taken from it with demo data.")
 
 # ---- 1.1
 H("1.1 Input form", 2)
-P("The app has three places where the user enters data. Two are on the main page, one is in the Quiz tab.")
+P("The user enters data in three places: the create graph form, the Markdown import form and the answer form with the confidence selector. "
+  "Each input is checked: the title is required, the notes must contain at least one concept, and the confidence is a button from 1 to 5. "
+  "The tables list every field and button and what it sends to the server.")
 
 H("A. Create graph form", 3)
 table(["Field / button", "Type", "Required", "What it does"], [
@@ -424,11 +574,14 @@ table(["Dialog", "Fields"], [
     ("Node (New node / Edit node)", "Title (required, 1-200 characters), Description, Importance (list 1 to 5, default 3)."),
     ("Question (New question / Edit question)", "Type (Short answer, Multiple choice, Self-check), Question (required), Options (one per line, the right one starts with *; multiple choice only), Answer (correct or reference answer; not for multiple choice), Keywords (comma separated; short answer only)."),
 ], [2.3, 4.4])
-figure(SHOTS / "03_answer_form.png", "Input form: a check question with answer options and the confidence selector (1 to 5). The reason for the question is shown above it.")
+figure(SHOTS / "03_answer_form.png", "Input form: a quiz question before the answer, with the options and the confidence selector (1 to 5). The reason for the question is shown above it.")
+figure(SHOTS / "08_quiz_result.png", "The same form after the answer: the result box shows Correct or Wrong, the right answer and the new mastery, and the map has been recoloured.")
 
 # ---- 1.2
 H("1.2 Output form", 2)
-P("The app shows results in three places: the concept map, the gap report and the Explain screen.")
+P("The app shows results in four places: the concept map, the gap report, the Explain screen and the API documentation page. "
+  "Every output is calculated from the saved attempts, so it changes after each answer. "
+  "The tables explain each element and the data it shows.")
 
 H("A. Concept map (Map tab)", 3)
 P("The graph is drawn from top to bottom. A prerequisite is above the concept that needs it. "
@@ -482,10 +635,17 @@ table(["Part", "What it shows"], [
     ("basic mode", "A small tag shown when the text comes from the built-in rules and not from the optional AI rewrite (\"In plain words\" card)."),
 ], [2.7, 4.0])
 figure(SHOTS / "07_explain.png", "Output form: the Explain tab for one concept, with next step, prerequisites, dependents and missed questions.")
+figure(SHOTS / "09_explain_note.png", "Output form: the Explain tab for the whole note, with root concepts, key concepts, the longest chain and the study order.")
+
+H("D. API documentation page (/docs)", 3)
+P("The server also shows its own documentation at /docs. It lists every endpoint (graphs, nodes, links, questions, attempts, mastery, gaps, explain), "
+  "so a teacher can try the data layer without the web page.")
+figure(SHOTS / "10_api_docs.png", "Output form: the API documentation page (/docs) generated by FastAPI.")
 
 # ---- 1.3
-H("1.3 Main page prototype", 2)
-P("The main page is the tab \"Graphs\". It opens first. From here the user creates, opens, exports or deletes a graph.")
+H("1.3 Prototype of the main page", 2)
+P("The main page is the tab \"Graphs\". It opens first and is the start of every task: it lists the saved graphs and holds the two forms that create new ones. "
+  "From here the user creates, opens, exports, renames or deletes a graph.")
 table(["Area (top to bottom)", "Content"], [
     ("Top bar", "Logo and name of the app, five tabs (Graphs, Map, Quiz, Report, Explain) and the name of the open graph (\"Graph: ...\")."),
     ("List of graphs", "One card per graph: title, description and tags such as \"15 nodes\", \"22 links\", \"45 questions\"."),
@@ -642,30 +802,24 @@ H("Task 3-4. Benefits and limits", 1)
 H("Benefits of the future system", 2)
 bullets([
     ("It finds the root cause of a gap. ", "After a mistake in a concept, the system checks its prerequisites up to two steps back and raises their priority. The student learns which basic concept to repair, not only that an answer was wrong."),
-    ("A confident mistake counts more. ", "A wrong answer with confidence 5 weighs 1.6, with confidence 1 it weighs 0.8. A correct guess (confidence 1) weighs 0.55 and a sure correct answer 1.15. Dangerous false beliefs show up quickly."),
-    ("Old results fade. ", "The weight of an attempt is halved every 14 days, so the map shows what the student knows now, not what they knew a month ago."),
-    ("It tells where to start. ", "The gap report lists root gaps (weak concepts whose prerequisites are mastered) and a review order, so the student does not have to guess."),
-    ("A graph can be made fast from notes. ", "A Markdown file with ## headings, requires: lines and Q:/A: lines becomes a graph with questions. The same format can be exported back, which also works as a backup."),
-    ("It protects the graph from logical errors. ", "A link that would create a cycle is refused and the cycle is shown in red. A study order (topological sort) always exists."),
-    ("Short answers are checked fairly. ", "Case, ё/е and punctuation are ignored, and small typos are accepted (Levenshtein distance 1 or 2). Keywords allow different correct wordings."),
-    ("The data stays on the student's computer. ", "The data is saved in local JSON files. There is no account, no database server to install, and nothing is sent to other people. Writes are atomic, so a crash does not damage a file."),
-    ("The database can be changed later. ", "Services use only the repository interfaces, so PostgreSQL can replace JSON in one place (dependencies.py) without changing the algorithms or the API."),
-    ("It explains the notes. ", "The Explain tab lists the root concepts, the key concepts, the longest chain of dependencies and a study order with one line per concept. For one concept it shows what to learn first, what it unlocks, the questions the student missed and one next step. It works without internet; an optional AI mode only rewrites the text in plain words."),
-    ("It is tested. ", f"{TEST_COUNT} automated tests cover the algorithms, the Markdown parser, the Explain logic and the API."),
+    ("A confident mistake counts more. ", "A wrong answer with confidence 5 weighs 1.6, with confidence 1 it weighs 0.8. A correct guess (confidence 1) weighs 0.55 and a sure correct answer 1.15. False beliefs show up quickly."),
+    ("Old results fade. ", "The weight of an attempt is halved every 14 days, so the map shows what the student knows now, not a month ago."),
+    ("It tells where to start. ", "The report lists root gaps (weak concepts whose prerequisites are solid) and a review order, so the student does not have to guess."),
+    ("It explains the notes. ", "The Explain tab shows the root concepts, the key concepts, the longest chain of dependencies and a study order with one line per concept. For one concept it shows what to learn first, what it unlocks, the questions the student missed and one next step. It works without internet; an optional AI mode only rewrites the text in plain words."),
+    ("Notes become a graph fast. ", "A Markdown file with ## headings, requires: lines and Q:/A: lines becomes a graph with questions. The same format can be exported back, which also works as a backup."),
+    ("The graph cannot contradict itself. ", "A link that would create a cycle is refused and the cycle is shown in red, so a study order always exists."),
+    ("Clear English interface, data on the student's computer. ", "Labels are one or two words, and the same status colours are used on the map, in the report and in Explain. Data is saved in local files, there is no account, and writes are atomic. The database can be changed later in one place (dependencies.py)."),
 ])
 H("Limits of the future system", 2)
 bullets([
-    ("Questions must be written by hand. ", "There is no AI generation yet. The student or teacher must write the questions or the notes. The GraphGenerator interface is only a placeholder."),
-    ("JSON storage does not scale. ", "Each save rewrites a whole graph file, and every mastery request reads all attempts of the graph. This is fine for one student, but not for many users or for very large graphs. Only one server process should use the data folder at a time."),
-    ("There are no accounts. ", "There is no login, so all data belongs to one user. Anyone who can open the web address can read and delete the graphs. The server should only listen on 127.0.0.1."),
-    ("The mastery formula is a heuristic. ", "The weights, the 14-day half-life and the thresholds 0.6 and 0.8 were chosen by the author. They have not been tested on real students."),
-    ("Answer checking is shallow. ", "A short answer is compared by words and typos, not by meaning. A correct answer in different words can be marked wrong, and an answer with all keywords in a wrong sentence can be marked right. Self check depends on the honesty of the student."),
-    ("A graph must have no cycles. ", "Concepts that need each other cannot be modelled. Real topics sometimes have such loops, and the user must break them."),
-    ("It needs internet for the map. ", "Cytoscape.js and dagre are loaded from a CDN. Without internet the map does not draw."),
-    ("English only, tested on one system. ", "The interface is in English only. The layout is made for a laptop screen and shrinks to a phone width. The app was run and tested only on macOS with Chrome."),
-    ("History is lost on some actions. ", "Importing Markdown into an existing graph replaces its content and clears its attempts. In the JSON version, deleting a node leaves orphan attempts that are ignored."),
-    ("No automatic tests for the web page. ", f"The {TEST_COUNT} tests cover the server only. The screens were checked by hand."),
-    ("The AI explanation is optional and sends data out. ", "The AI rewrite needs an API key and internet. It sends only concept titles and descriptions to an outside service, never the answer history. Without a key the app shows the built-in text (basic mode)."),
+    ("Questions must be written by hand. ", "There is no AI generation of graphs or questions yet. The student or teacher writes the notes or imports them. The GraphGenerator interface is only a placeholder."),
+    ("JSON storage does not scale. ", "Each save rewrites a whole graph file, and every mastery request reads all attempts of the graph. This is fine for one student, not for many users or very large graphs."),
+    ("There are no accounts. ", "Anyone who can open the web address can read and change the graphs. A hosted demo is therefore only for showing the app, and its data may be reset."),
+    ("The mastery formula is a heuristic. ", "The weights, the 14-day half-life and the thresholds 0.6 and 0.8 were chosen by the author and have not been tested on real students."),
+    ("Answer checking is shallow. ", "A short answer is compared by words and typos, not by meaning. A correct answer in other words can be marked wrong. Self-check depends on the honesty of the student."),
+    ("A graph must have no cycles. ", "Concepts that need each other cannot be modelled; the user must break such a loop."),
+    ("Some parts need internet. ", "The map libraries and the Inter font load from the web. The optional AI explanation needs a key and sends concept titles and descriptions (never answers) to an outside service; without it the app shows the built-in text (basic mode)."),
+    ("English only and tested on one system. ", "The interface is English only. The app was run and tested only on macOS with Chrome, and the " + f"{TEST_COUNT} automatic tests cover the server, not the web page."),
 ])
 
 # ================================================================ TASK 5
@@ -675,20 +829,18 @@ P("The numbers for hardware are estimates. They are based on one measurement on 
   "one attempt takes about 0.2 KB in a JSON file, and the project with its virtual environment is about 37 MB.", italic=True)
 
 H("Software requirements", 2)
-table(["Item", "Requirement"], [
-    ("Operating system", "Windows 10 or 11, macOS 12 or newer, or a current Linux (for example Ubuntu 22.04). It was developed and run on macOS (Darwin 25.6). Windows and Linux were not tested."),
-    ("Python", "Python 3.11 or newer. Tested with Python 3.12."),
-    ("fastapi", "requirements.txt: >=0.110. Installed in testing: 0.165.0. Web framework and API."),
-    ("uvicorn[standard]", "requirements.txt: >=0.29. Installed in testing: 0.54.0. Web server."),
-    ("pydantic", "requirements.txt: >=2.6. Installed in testing: 2.14.4. Data models and validation."),
-    ("python-dotenv", "requirements.txt: >=1.0. Installed in testing: 1.2.4. Reads the .env settings file."),
-    ("pytest", "requirements.txt: >=8.0. Installed in testing: 9.2.0. Runs the automatic tests."),
-    ("httpx", "requirements.txt: >=0.27. Installed in testing: 0.28.1. Needed by the FastAPI test client."),
-    ("Browser", "A current Chrome, Edge, Firefox or Safari with JavaScript modules. Tested in Chrome."),
-    ("Front-end libraries (CDN)", "Cytoscape.js 3.30.2, dagre 0.8.5, cytoscape-dagre 2.5.0. They are loaded from cdn.jsdelivr.net, so the first page load needs internet."),
-    ("Tools", "pip (or uv) to install the libraries. Git is optional."),
-    ("Future database", "PostgreSQL 14 or newer (15 or 16 recommended). It will also need SQLAlchemy 2.x and a driver such as psycopg 3. These are not in requirements.txt yet."),
-], [1.8, 4.9])
+table(["Item", "Minimum", "Recommended"], [
+    ("Operating system", "64-bit Windows 10, macOS 12 or Ubuntu 22.04. Only macOS was tested.", "Current Windows 11, macOS or Ubuntu LTS"),
+    ("Python", "3.11", "3.12 (tested)"),
+    ("fastapi, uvicorn[standard]", "fastapi 0.110, uvicorn 0.29", "Tested: fastapi 0.165.0, uvicorn 0.54.0"),
+    ("pydantic, python-dotenv", "pydantic 2.6, python-dotenv 1.0", "Tested: pydantic 2.14.4, python-dotenv 1.2.4"),
+    ("pytest, httpx (to run the tests)", "pytest 8.0, httpx 0.27", "Tested: pytest 9.2.0, httpx 0.28.1"),
+    ("Web browser", "Current Chrome, Edge, Firefox or Safari with JavaScript modules", "Latest Chrome (tested)"),
+    ("Front-end libraries and font", "Loaded from the internet on the first visit: Cytoscape.js 3.30.2, dagre 0.8.5, cytoscape-dagre 2.5.0, Inter font (a system font is used without internet)", "Same"),
+    ("Optional AI explanation", "Not needed. Without it the app uses built-in rules.", "anthropic package (requirements-llm.txt) and an API key in .env"),
+    ("Future database", "PostgreSQL 14", "PostgreSQL 16 with SQLAlchemy 2 and psycopg 3"),
+    ("Tools", "pip (or uv) to install the libraries", "git for version control"),
+], [1.9, 2.9, 1.9])
 
 H("Hardware requirements", 2)
 P("A. Student laptop, running the app locally (one user)", bold=True)

@@ -1,4 +1,4 @@
-"""Takes the 7 documentation screenshots (1440x900) from a TEMPORARY server with demo data.
+"""Takes the 10 documentation screenshots (1440x900) from a TEMPORARY server with demo data.
 Usage: python docs/build/take_screenshots.py http://127.0.0.1:8001
 Needs: pip install playwright, and Google Chrome installed (channel="chrome").
 The server must be started with a temporary DATA_DIR and filled with docs/build/seed_screenshots.py."""
@@ -42,6 +42,21 @@ with sync_playwright() as p:
     page.locator(".confidence .scale button").nth(3).click()
     shot("03_answer_form.png")
 
+    # 8. the same question after the answer (picks the first option, or types text, or marks "Missed")
+    if page.locator("#tab-quiz .options input").count():
+        page.locator("#tab-quiz .options input").first.click()
+        page.locator(".confidence .scale button").nth(3).click()
+        page.get_by_role("button", name="Answer", exact=True).click()
+    elif page.locator("#tab-quiz input[type=text]").count():
+        page.locator("#tab-quiz input[type=text]").first.fill("something")
+        page.get_by_role("button", name="Answer", exact=True).click()
+    else:
+        page.get_by_role("button", name="Show answer").click()
+        page.wait_for_timeout(400)
+        page.get_by_role("button", name="Missed").click()
+    page.wait_for_selector(".result")
+    shot("08_quiz_result.png")
+
     # 5. gap report
     page.locator("[data-tab=report]").click()
     page.wait_for_selector(".report-grid")
@@ -57,4 +72,14 @@ with sync_playwright() as p:
     page.locator("#tab-map").get_by_role("button", name="Explain", exact=True).click()
     page.wait_for_selector(".next-step")
     shot("07_explain.png")
+
+    # 9. Explain tab for the whole note
+    page.get_by_role("button", name="This note").click()
+    page.wait_for_selector(".study-order")
+    shot("09_explain_note.png")
+
+    # 10. API documentation page (/docs)
+    page.goto(BASE + "/docs")
+    page.wait_for_selector(".swagger-ui .opblock", timeout=20000)
+    shot("10_api_docs.png")
     browser.close()
