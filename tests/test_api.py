@@ -62,7 +62,7 @@ def test_graph_crud(client):
     assert r.json()["title"] == "Новое"
     assert client.delete(f"/api/graphs/{gid}").status_code == 204
     r = client.get(f"/api/graphs/{gid}")
-    assert r.status_code == 404 and "не найден" in r.json()["detail"]
+    assert r.status_code == 404 and "not found" in r.json()["detail"]
 
 
 def test_validation_error_is_readable(client):
@@ -93,7 +93,7 @@ def test_edge_cycle_returns_cycle(client, chain):
     r = client.post(f"/api/graphs/{gid}/edges", json={"source": ids["C"], "target": ids["A"]})
     assert r.status_code == 409
     body = r.json()
-    assert "цикл" in body["detail"]
+    assert "cycle" in body["detail"]
     assert body["cycle_titles"] == ["C", "A", "B", "C"] and body["cycle"][0] == body["cycle"][-1]
 
 
@@ -110,7 +110,7 @@ def test_question_crud_and_validation(client, chain):
     gid, ids, qs = chain
     r = client.post(f"/api/graphs/{gid}/questions", json={
         "node_id": ids["A"], "type": "multiple_choice", "text": "?", "options": ["1", "2"], "correct_answer": "3"})
-    assert r.status_code == 422 and "варианто" in r.json()["detail"]
+    assert r.status_code == 422 and "options" in r.json()["detail"]
     r = client.post(f"/api/graphs/{gid}/questions", json={"node_id": "nope", "type": "self_check",
                                                          "text": "?", "correct_answer": "x"})
     assert r.status_code == 404
@@ -144,7 +144,7 @@ def test_next_question_without_questions(client):
     gid = mk_graph(client)
     mk_node(client, gid, "A")
     r = client.get(f"/api/graphs/{gid}/next-question")
-    assert r.status_code == 404 and "вопросов" in r.json()["detail"]
+    assert r.status_code == 404 and "questions" in r.json()["detail"]
 
 
 def test_attempt_flow_and_suspicion(client, chain):
@@ -255,7 +255,7 @@ def test_import_asks_about_missing_then_creates(client):
 
 def test_import_cycle_error(client):
     r = client.post("/api/graphs/new/import", json={"markdown": "## A\nrequires: B\n## B\nrequires: A\n"})
-    assert r.status_code == 422 and "цикл" in r.json()["detail"] and r.json()["cycle"]
+    assert r.status_code == 422 and "Cycle" in r.json()["detail"] and r.json()["cycle"]
 
 
 def test_import_into_existing_replaces_content(client, chain):

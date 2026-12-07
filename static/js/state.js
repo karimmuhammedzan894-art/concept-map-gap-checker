@@ -10,16 +10,16 @@ export const state = {
 };
 
 export const STATUS = {
-  unchecked: { label: 'не проверен', color: '#9aa0a6' },
-  weak:      { label: 'пробел',      color: '#d9534f' },
-  medium:    { label: 'средне',      color: '#e0a800' },
-  strong:    { label: 'освоено',     color: '#2e9e5b' },
+  unchecked: { label: 'Unchecked', color: '#9aa0a6' },
+  weak:      { label: 'Gap',      color: '#d9534f' },
+  medium:    { label: 'Medium',      color: '#e0a800' },
+  strong:    { label: 'Mastered',     color: '#2e9e5b' },
 };
 
 export const QTYPES = {
-  short_answer: 'короткий ответ',
-  multiple_choice: 'выбор варианта',
-  self_check: 'сам проверь',
+  short_answer: 'Short answer',
+  multiple_choice: 'Multiple choice',
+  self_check: 'Self-check',
 };
 
 export async function loadGraphs() { state.graphs = await api('GET', '/graphs'); }
@@ -33,7 +33,7 @@ export async function loadGraph(id) {
   state.graph = await api('GET', `/graphs/${id}`);
   await refreshMastery();
   const el = document.getElementById('current-graph');
-  el.replaceChildren('Открыт граф: ', Object.assign(document.createElement('b'), { textContent: state.graph.title }));
+  el.replaceChildren('Graph: ', Object.assign(document.createElement('b'), { textContent: state.graph.title }));
 }
 
 export function nodeById(id) { return state.graph.nodes.find((n) => n.id === id); }

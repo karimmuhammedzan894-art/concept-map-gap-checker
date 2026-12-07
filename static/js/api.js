@@ -9,7 +9,7 @@ export async function api(method, path, body) {
   try {
     res = await fetch('/api' + path, opts);
   } catch (e) {
-    throw new Error('Нет связи с сервером. Он запущен?');
+    throw new Error('Cannot reach the server.');
   }
   if (res.status === 204) return null;
   const text = await res.text();

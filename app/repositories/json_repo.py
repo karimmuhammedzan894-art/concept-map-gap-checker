@@ -24,7 +24,7 @@ class StorageError(Exception):
 def _check_id(value: str) -> str:
     # Защита от выхода за пределы папки данных ("../../etc/passwd")
     if not _SAFE_ID.match(value):
-        raise StorageError(f"Недопустимый идентификатор: {value!r}")
+        raise StorageError(f"Invalid id: {value!r}")
     return value
 
 
@@ -49,7 +49,7 @@ def _read_json(path: Path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
-        raise StorageError(f"Файл {path.name} повреждён: {e}") from e
+        raise StorageError(f"File {path.name} is corrupted: {e}") from e
 
 
 class JsonGraphRepository:

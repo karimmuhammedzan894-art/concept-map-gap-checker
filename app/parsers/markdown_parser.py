@@ -111,13 +111,13 @@ def parse_markdown(text: str, missing_policy: str = "skip",
             if graph_title is None:
                 graph_title = m.group(1)
             else:
-                warnings.append(f"Строка {lineno}: второй заголовок «# {m.group(1)}» проигнорирован")
+                warnings.append(f"Line {lineno}: extra heading '# {m.group(1)}' ignored")
             continue
         if cur is None:                                  # текст до первого «##»
             if line and graph_title is not None:
                 graph_desc.append(line)
             elif line and (_QUESTION.match(line) or _REQUIRES.match(line)):
-                warnings.append(f"Строка {lineno}: текст до первого «##» проигнорирован")
+                warnings.append(f"Line {lineno}: text before the first '##' ignored")
             continue
 
         if m := _REQUIRES.match(line):
@@ -130,14 +130,12 @@ def parse_markdown(text: str, missing_policy: str = "skip",
                     raise ValueError
                 cur.importance = value
             except ValueError:
-                warnings.append(f"Строка {lineno}: importance должен быть числом 1–5, "
-                                f"оставлено 3 (узел «{cur.title}»)")
+                warnings.append(f"Line {lineno}: importance must be 1-5, set to 3 (node '{cur.title}')")
             cur_q = None
         elif m := _QUESTION.match(line):
             kind = (m.group(1) or "").lower()
             if kind not in _QTYPES:
-                warnings.append(f"Строка {lineno}: неизвестный тип вопроса «{kind}», "
-                                "использован обычный (короткий ответ)")
+                warnings.append(f"Line {lineno}: unknown question type '{kind}', treated as short answer")
                 kind = ""
             cur_q = _RawQuestion(kind, [m.group(2).strip()], lineno)
             cur.questions.append(cur_q)
@@ -160,7 +158,7 @@ def parse_markdown(text: str, missing_policy: str = "skip",
             cur.description.append(line)
 
     if not raw_nodes:
-        raise MarkdownParseError("В конспекте нет ни одного понятия: используйте заголовки «## Понятие»")
+        raise MarkdownParseError("No concepts found. Use '## Concept' headings.")
 
     # ---------- узлы ----------
     nodes: list[Node] = []
@@ -169,7 +167,7 @@ def parse_markdown(text: str, missing_policy: str = "skip",
     for rn in raw_nodes:
         key = norm_title(rn.title)
         if key in by_key:
-            warnings.append(f"Строка {rn.line}: понятие «{rn.title}» уже описано выше, дубликат пропущен")
+            warnings.append(f"Line {rn.line}: concept '{rn.title}' is defined twice, duplicate skipped")
             continue
         node = Node(title=rn.title.strip(), description="\n".join(rn.description),
                     importance=rn.importance)
@@ -186,7 +184,7 @@ def parse_markdown(text: str, missing_policy: str = "skip",
         for req in rn.requires:
             rk = norm_title(req)
             if rk == key:
-                warnings.append(f"Понятие «{target.title}» не может требовать само себя, связь пропущена")
+                warnings.append(f"Concept '{target.title}' cannot require itself, link skipped")
                 continue
             if rk not in by_key:
                 if req not in missing and norm_title(req) not in {norm_title(x) for x in missing}:
@@ -196,8 +194,7 @@ def parse_markdown(text: str, missing_policy: str = "skip",
                     nodes.append(node)
                     by_key[rk] = node
                 else:
-                    warnings.append(f"Понятие «{req}» из requires у «{target.title}» не найдено — "
-                                    "связь пропущена (можно создать такой узел)")
+                    warnings.append(f"Concept '{req}' (required by '{target.title}') not found, link skipped")
                     continue
             source = by_key[rk]
             if (source.id, target.id) not in seen_edges:
@@ -208,7 +205,7 @@ def parse_markdown(text: str, missing_policy: str = "skip",
     if cycle:
         titles = {n.id: n.title for n in nodes}
         names = [titles[i] for i in cycle]
-        raise MarkdownParseError("В requires обнаружен цикл: " + " → ".join(names), cycle=names)
+        raise MarkdownParseError("Cycle in requires: " + " → ".join(names), cycle=names)
 
     # ---------- вопросы ----------
     questions: list[Question] = []
@@ -220,7 +217,7 @@ def parse_markdown(text: str, missing_policy: str = "skip",
                 questions.append(q)
 
     graph = ConceptGraph(
-        title=(title_override or graph_title or "Без названия").strip(),
+        title=(title_override or graph_title or "Untitled").strip(),
         description="\n".join(graph_desc),
         nodes=nodes, edges=edges, questions=questions,
     )
@@ -229,24 +226,24 @@ def parse_markdown(text: str, missing_policy: str = "skip",
 
 def _build_question(rq: _RawQuestion, node: Node, warnings: list[str]) -> Question | None:
     text = "\n".join(t for t in rq.text if t).strip()
-    where = f"Строка {rq.line} (узел «{node.title}»)"
+    where = f"Line {rq.line} (node '{node.title}')"
     if not text:
-        warnings.append(f"{where}: пустой текст вопроса, вопрос пропущен")
+        warnings.append(f"{where}: empty question text, skipped")
         return None
     qtype = _QTYPES[rq.kind]
     try:
         if qtype == QuestionType.MULTIPLE_CHOICE:
             if rq.correct is None:
-                warnings.append(f"{where}: не отмечен правильный вариант (*), вопрос пропущен")
+                warnings.append(f"{where}: no correct option marked with *, skipped")
                 return None
             return Question(node_id=node.id, type=qtype, text=text,
                             options=rq.options, correct_answer=rq.correct)
         answer = "\n".join(a for a in rq.answer if a).strip()
         if not answer:
-            warnings.append(f"{where}: нет строки «A:» с ответом, вопрос пропущен")
+            warnings.append(f"{where}: no 'A:' answer line, skipped")
             return None
         return Question(node_id=node.id, type=qtype, text=text, correct_answer=answer,
                         keywords=rq.keywords if qtype == QuestionType.SHORT_ANSWER else [])
     except ValueError as e:
-        warnings.append(f"{where}: {str(e).splitlines()[-1]}; вопрос пропущен")
+        warnings.append(f"{where}: {str(e).splitlines()[-1]}; skipped")
         return None

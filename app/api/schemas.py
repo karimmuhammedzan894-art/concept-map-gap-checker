@@ -42,8 +42,8 @@ class NodeUpdate(BaseModel):
 
 
 class EdgeCreate(BaseModel):
-    source: str = Field(description="Пререквизит (с чего нужно начать)")
-    target: str = Field(description="Понятие, которое от него зависит")
+    source: str = Field(description="Prerequisite (learn first)")
+    target: str = Field(description="Concept that depends on it")
 
 
 class QuestionCreate(BaseModel):
@@ -67,18 +67,18 @@ class QuestionUpdate(BaseModel):
 class AttemptCreate(BaseModel):
     graph_id: str
     question_id: str
-    confidence: int = Field(ge=1, le=5, description="Уверенность 1..5")
-    answer: str | None = Field(default=None, description="Ответ (multiple_choice, short_answer)")
-    known: bool | None = Field(default=None, description="Знал / не знал (self_check)")
+    confidence: int = Field(ge=1, le=5, description="Confidence 1-5")
+    answer: str | None = Field(default=None, description="Answer (multiple_choice, short_answer)")
+    known: bool | None = Field(default=None, description="Knew it or not (self_check)")
 
 
 class ImportRequest(BaseModel):
     markdown: str
-    title: str | None = Field(default=None, description="Название графа (по умолчанию из # заголовка)")
+    title: str | None = Field(default=None, description="Graph title (default: the # heading)")
     missing: Literal["ask", "create", "skip"] = Field(
         default="ask",
-        description="Что делать с понятиями из requires, которых нет в конспекте: "
-                    "ask — ничего не сохранять и вернуть список; create — создать узлы; skip — пропустить связи")
+        description="Concepts in requires that are not in the notes: "
+                    "ask = save nothing and return the list; create = add empty nodes; skip = drop those links")
 
 
 class ImportResult(BaseModel):

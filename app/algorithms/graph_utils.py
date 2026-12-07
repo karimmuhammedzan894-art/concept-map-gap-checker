@@ -9,7 +9,7 @@ class CycleError(ValueError):
     """В графе обнаружен цикл. Сам цикл лежит в поле cycle (первый узел повторён в конце)."""
 
     def __init__(self, cycle: list[str]) -> None:
-        super().__init__("Обнаружен цикл: " + " → ".join(cycle))
+        super().__init__("Cycle found: " + " → ".join(cycle))
         self.cycle = cycle
 
 
@@ -24,7 +24,7 @@ def build_adjacency(
     seen: set[tuple[str, str]] = set()
     for src, dst in edges:
         if src not in children or dst not in children:
-            raise ValueError(f"Ребро {src!r} -> {dst!r} ссылается на несуществующий узел")
+            raise ValueError(f"Edge {src!r} -> {dst!r} points to a missing node")
         if (src, dst) in seen:
             continue
         seen.add((src, dst))

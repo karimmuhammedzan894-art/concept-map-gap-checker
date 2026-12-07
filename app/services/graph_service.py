@@ -44,7 +44,7 @@ class GraphService:
     def get_graph(self, graph_id: str) -> ConceptGraph:
         graph = self.graphs.get(graph_id)
         if graph is None:
-            raise NotFoundError(f"Граф «{graph_id}» не найден")
+            raise NotFoundError(f"Graph '{graph_id}' not found")
         return graph
 
     def create_graph(self, title: str, description: str = "") -> ConceptGraph:
@@ -75,13 +75,13 @@ class GraphService:
         for n in graph.nodes:
             if n.id == node_id:
                 return n
-        raise NotFoundError(f"Узел «{node_id}» не найден в графе")
+        raise NotFoundError(f"Node '{node_id}' not found")
 
     def add_node(self, graph_id: str, data: dict[str, Any]) -> Node:
         graph = self.get_graph(graph_id)
         node = _build(Node, {**data, "title": str(data.get("title", "")).strip()})
         if any(n.title.casefold() == node.title.casefold() for n in graph.nodes):
-            raise ConflictError(f"Узел «{node.title}» уже есть в графе")
+            raise ConflictError(f"Node '{node.title}' already exists")
         graph.nodes.append(node)
         self.graphs.save(graph)
         return node
@@ -91,7 +91,7 @@ class GraphService:
         old = self._find_node(graph, node_id)
         new = _build(Node, {**old.model_dump(), **changes, "id": old.id})
         if any(n.id != node_id and n.title.casefold() == new.title.casefold() for n in graph.nodes):
-            raise ConflictError(f"Узел «{new.title}» уже есть в графе")
+            raise ConflictError(f"Node '{new.title}' already exists")
         graph.nodes[graph.nodes.index(old)] = new
         self.graphs.save(graph)
         return new
@@ -112,16 +112,16 @@ class GraphService:
         titles = {n.id: n.title for n in graph.nodes}
         for node_id in (source, target):
             if node_id not in titles:
-                raise NotFoundError(f"Узел «{node_id}» не найден в графе")
+                raise NotFoundError(f"Node '{node_id}' not found")
         edge = _build(Edge, {"source": source, "target": target})
         if any(e.source == source and e.target == target for e in graph.edges):
-            raise ConflictError("Такая связь уже есть")
+            raise ConflictError("This link already exists")
         pairs = [(e.source, e.target) for e in graph.edges]
         cycle = cycle_created_by_edge(list(titles), pairs, (source, target))
         if cycle:
             names = [titles[i] for i in cycle]
             raise ConflictError(
-                "Нельзя добавить связь: получился бы цикл " + " → ".join(names),
+                "This link would create a cycle: " + " → ".join(names),
                 cycle=cycle, cycle_titles=names,
             )
         graph.edges.append(edge)
@@ -132,7 +132,7 @@ class GraphService:
         graph = self.get_graph(graph_id)
         remaining = [e for e in graph.edges if not (e.source == source and e.target == target)]
         if len(remaining) == len(graph.edges):
-            raise NotFoundError("Такой связи нет")
+            raise NotFoundError("No such link")
         graph.edges = remaining
         self.graphs.save(graph)
 
@@ -149,7 +149,7 @@ class GraphService:
         graph = self.get_graph(graph_id)
         old = next((q for q in graph.questions if q.id == question_id), None)
         if old is None:
-            raise NotFoundError(f"Вопрос «{question_id}» не найден")
+            raise NotFoundError(f"Question '{question_id}' not found")
         self._find_node(graph, changes.get("node_id", old.node_id))
         new = _build(Question, {**old.model_dump(), **changes, "id": old.id})
         graph.questions[graph.questions.index(old)] = new
@@ -160,7 +160,7 @@ class GraphService:
         graph = self.get_graph(graph_id)
         remaining = [q for q in graph.questions if q.id != question_id]
         if len(remaining) == len(graph.questions):
-            raise NotFoundError(f"Вопрос «{question_id}» не найден")
+            raise NotFoundError(f"Question '{question_id}' not found")
         graph.questions = remaining
         self.graphs.save(graph)
 

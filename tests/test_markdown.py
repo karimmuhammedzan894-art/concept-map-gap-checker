@@ -90,7 +90,7 @@ def test_no_nodes_is_error():
 def test_cycle_is_error_with_cycle():
     with pytest.raises(MarkdownParseError) as e:
         parse("# T\n## A\nrequires: B\n## B\nrequires: A\n")
-    assert "цикл" in str(e.value) and e.value.cycle[0] == e.value.cycle[-1]
+    assert "Cycle" in str(e.value) and e.value.cycle[0] == e.value.cycle[-1]
 
 
 def test_bad_input_gives_warnings_not_crashes():
@@ -106,8 +106,8 @@ requires: A
 дубликат
 """)
     text = "\n".join(res.warnings)
-    assert "importance" in text and "нет строки" in text and "не отмечен" in text
-    assert "само себя" in text and "дубликат" in text
+    assert "importance" in text and "no 'A:'" in text and "no correct option" in text
+    assert "cannot require itself" in text and "duplicate" in text
     assert len(res.graph.nodes) == 1 and res.graph.questions == [] and res.graph.edges == []
 
 
@@ -119,7 +119,7 @@ def test_multiline_question_and_answer():
 
 def test_title_override_and_default():
     assert parse("## A\n", title_override="Свой").graph.title == "Свой"
-    assert parse("## A\n").graph.title == "Без названия"
+    assert parse("## A\n").graph.title == "Untitled"
 
 
 def test_export_roundtrip():

@@ -20,4 +20,4 @@ class NotConfiguredGenerator:
     """Заглушка: генерация через нейросеть пока не подключена."""
 
     def generate(self, source_text: str, title: str | None = None) -> ConceptGraph:
-        raise NotImplementedError("Генерация графа нейросетью пока не подключена")
+        raise NotImplementedError("Graph generation is not connected yet")

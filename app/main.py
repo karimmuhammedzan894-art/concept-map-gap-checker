@@ -29,7 +29,7 @@ async def lifespan(_: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(lifespan=lifespan, title="Concept Map & Gap Checker",
-                  description="Карта понятий и поиск пробелов в знаниях", version="1.0.0")
+                  description="Concept map and knowledge-gap finder", version="1.0.0")
 
     @app.exception_handler(AppError)
     async def app_error(_: Request, exc: AppError):
@@ -47,7 +47,7 @@ def create_app() -> FastAPI:
             loc = ".".join(str(x) for x in e["loc"] if x not in ("body", "query", "path"))
             msg = str(e["msg"]).removeprefix("Value error, ")
             parts.append(f"{loc}: {msg}" if loc else msg)
-        return JSONResponse({"detail": "Некорректные данные — " + "; ".join(parts)}, status_code=422)
+        return JSONResponse({"detail": "Invalid data: " + "; ".join(parts)}, status_code=422)
 
     app.include_router(graphs.router, prefix="/api")
     app.include_router(study.router, prefix="/api")

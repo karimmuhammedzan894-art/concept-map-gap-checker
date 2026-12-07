@@ -40,7 +40,7 @@ class Edge(BaseModel):
     @model_validator(mode="after")
     def _no_self_loop(self) -> "Edge":
         if self.source == self.target:
-            raise ValueError("Понятие не может зависеть от самого себя")
+            raise ValueError("A concept cannot depend on itself")
         return self
 
 
@@ -57,11 +57,11 @@ class Question(BaseModel):
     def _check_by_type(self) -> "Question":
         if self.type == QuestionType.MULTIPLE_CHOICE:
             if len(self.options) < 2:
-                raise ValueError("Для вопроса с вариантами нужно минимум 2 варианта")
+                raise ValueError("Multiple choice needs at least 2 options")
             if self.correct_answer not in self.options:
-                raise ValueError("Правильный ответ должен совпадать с одним из вариантов")
+                raise ValueError("The correct answer must be one of the options")
         elif not self.correct_answer.strip():
-            raise ValueError("Нужно указать правильный (эталонный) ответ")
+            raise ValueError("A correct (reference) answer is required")
         return self
 
 

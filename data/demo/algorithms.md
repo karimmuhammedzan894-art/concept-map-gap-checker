@@ -1,211 +1,211 @@
-# Основы алгоритмов
-Базовые структуры данных и алгоритмы: от массивов до кратчайших путей в графе.
+# Algorithm Basics
+Core data structures and algorithms, from arrays to shortest paths.
 
-## Массивы
-Последовательность элементов в памяти, доступ к которым идёт по индексу.
+## Arrays
+A sequence of elements in memory, accessed by index.
 importance: 5
-Q: За какое время выполняется доступ к элементу массива по индексу?
+Q: How long does it take to read an array element by index?
 A: O(1)
-K: константное, o1
-Q(mc): Что дорого делать в середине массива?
-- читать элемент
-- *вставлять элемент со сдвигом остальных
-- узнавать длину
-Q(self): Чем массив отличается от связного списка?
-A: Массив хранит элементы подряд и даёт доступ по индексу за O(1), список — узлы со ссылками, доступ за O(n)
+K: constant, o1
+Q(mc): What is expensive to do in the middle of an array?
+- reading an element
+- *inserting an element and shifting the rest
+- getting the length
+Q(self): How is an array different from a linked list?
+A: An array stores elements side by side and reads by index in O(1). A list stores nodes with links and reads in O(n).
 
-## Сложность O(n)
-Оценка того, как растёт время работы алгоритма с ростом размера входных данных.
+## Complexity O(n)
+How the running time of an algorithm grows with the input size.
 importance: 5
-Q: Какая сложность у линейного поиска в массиве из n элементов?
+Q: What is the complexity of linear search in an array of n elements?
 A: O(n)
-K: линейная, on
-Q(mc): Какая из сложностей растёт медленнее всех при больших n?
+K: linear, on
+Q(mc): Which complexity grows slowest for large n?
 - O(n^2)
 - O(n)
 - *O(log n)
 - O(2^n)
-Q(self): Почему в O-нотации отбрасывают константы и младшие слагаемые?
-A: Нас интересует скорость роста при больших n, а константы и младшие члены на ней почти не сказываются
+Q(self): Why does Big-O ignore constants and smaller terms?
+A: We care about growth for large n, and constants and smaller terms barely affect it.
 
-## Рекурсия
-Функция, которая вызывает саму себя на более простой версии задачи.
+## Recursion
+A function that calls itself on a smaller version of the problem.
 importance: 4
-Q: Как называется условие, при котором рекурсия останавливается?
-A: базовый случай
-K: базовый
-Q(mc): Что произойдёт, если у рекурсии нет базового случая?
-- функция вернёт ноль
-- *стек вызовов переполнится
-- программа ускорится
-Q(self): Напиши рекурсивное определение факториала.
-A: n! = n * (n-1)!, при этом 0! = 1
+Q: What is the condition that stops a recursion called?
+A: base case
+K: base
+Q(mc): What happens if a recursion has no base case?
+- the function returns zero
+- *the call stack overflows
+- the program runs faster
+Q(self): Write the recursive definition of factorial.
+A: n! = n * (n-1)!, with 0! = 1
 
-## Стек и очередь
-Две структуры данных: LIFO (стек) и FIFO (очередь).
+## Stack and queue
+Two data structures: LIFO (stack) and FIFO (queue).
 importance: 4
-requires: Массивы
-Q: Какой принцип у стека: LIFO или FIFO?
+requires: Arrays
+Q: Which principle does a stack follow, LIFO or FIFO?
 A: LIFO
 K: lifo
-Q(mc): В какой структуре первым извлекается элемент, добавленный раньше всех?
-- стек
-- *очередь
-- куча
-Q(self): Где в реальных программах используется стек?
-A: Стек вызовов функций, отмена действий, проверка скобок
+Q(mc): Which structure returns the element added first?
+- stack
+- *queue
+- heap
+Q(self): Where do real programs use a stack?
+A: The function call stack, undo history, bracket matching.
 
-## Сортировки
-Упорядочивание элементов: пузырьком, выбором, слиянием, быстрая сортировка.
+## Sorting
+Putting elements in order: bubble, selection, merge, quick sort.
 importance: 4
-requires: Массивы, Сложность O(n)
-Q: Какова средняя сложность быстрой сортировки?
+requires: Arrays, Complexity O(n)
+Q: What is the average complexity of quick sort?
 A: O(n log n)
 K: n, log
-Q(mc): Какая сортировка гарантирует O(n log n) в худшем случае?
-- пузырьком
-- быстрая сортировка
-- *слиянием
-- вставками
-Q(self): Что значит «устойчивая сортировка»?
-A: Равные элементы сохраняют свой исходный относительный порядок
+Q(mc): Which sort guarantees O(n log n) in the worst case?
+- bubble sort
+- quick sort
+- *merge sort
+- insertion sort
+Q(self): What does a stable sort mean?
+A: Equal elements keep their original relative order.
 
-## Бинарный поиск
-Поиск в отсортированном массиве делением диапазона пополам.
+## Binary search
+Searching a sorted array by halving the range.
 importance: 4
-requires: Массивы, Сортировки
-Q: За какое время работает бинарный поиск?
+requires: Arrays, Sorting
+Q: What is the running time of binary search?
 A: O(log n)
 K: log
-Q(mc): Что обязательно для бинарного поиска?
-- массив небольшого размера
-- *массив отсортирован
-- все элементы разные
-Q(self): Сколько шагов нужно для поиска в массиве из 1024 элементов?
-A: Около 10, потому что 2 в десятой степени равно 1024
+Q(mc): What does binary search require?
+- a small array
+- *a sorted array
+- all elements distinct
+Q(self): How many steps does it take to search 1024 elements?
+A: About 10, because 2 to the power of 10 is 1024.
 
-## Хеш-таблицы
-Структура, которая по ключу находит значение через хеш-функцию.
+## Hash tables
+A structure that finds a value by key using a hash function.
 importance: 4
-requires: Массивы, Сложность O(n)
-Q: Как называется ситуация, когда два разных ключа дают один хеш?
-A: коллизия
-K: коллизия
-Q(mc): Какое среднее время поиска по ключу в хеш-таблице?
+requires: Arrays, Complexity O(n)
+Q: What is it called when two different keys give the same hash?
+A: collision
+K: collision
+Q(mc): What is the average time to look up a key in a hash table?
 - O(n)
 - O(log n)
 - *O(1)
-Q(self): Как можно разрешать коллизии?
-A: Цепочками (списки в ячейках) или открытой адресацией (поиск свободной ячейки)
+Q(self): How can collisions be resolved?
+A: With chaining (a list in each slot) or open addressing (probe for a free slot).
 
-## Деревья
-Иерархическая структура из узлов, в которой нет циклов.
+## Trees
+A hierarchy of nodes with no cycles.
 importance: 4
-requires: Рекурсия
-Q: Как называется верхний узел дерева?
-A: корень
-K: корень
-Q(mc): Сколько детей максимум у узла бинарного дерева?
+requires: Recursion
+Q: What is the top node of a tree called?
+A: root
+K: root
+Q(mc): How many children can a binary tree node have at most?
 - 1
 - *2
 - 3
-Q(self): Почему многие операции на деревьях удобно писать рекурсивно?
-A: Поддерево — это такое же дерево, поэтому задачу можно свести к поддеревьям
+Q(self): Why are many tree operations easy to write recursively?
+A: A subtree is a tree too, so the task reduces to the subtrees.
 
-## Графы
-Вершины и рёбра между ними: карты, сети, зависимости.
+## Graphs
+Vertices and the edges between them: maps, networks, dependencies.
 importance: 5
-requires: Массивы, Деревья
-Q: Как называется граф, у которого рёбра имеют направление?
-A: ориентированный
-K: ориентированный
-Q(mc): Что из перечисленного — способ хранения графа?
-- *список смежности
-- хеш-цепочка
-- дерево отрезков
-Q(self): Чем дерево отличается от произвольного графа?
-A: Дерево связно и не содержит циклов, граф может содержать циклы и быть несвязным
+requires: Arrays, Trees
+Q: What is a graph with directed edges called?
+A: directed
+K: directed
+Q(mc): Which of these is a way to store a graph?
+- *adjacency list
+- hash chain
+- segment tree
+Q(self): How is a tree different from a general graph?
+A: A tree is connected and has no cycles. A graph can have cycles and be disconnected.
 
 ## BFS
-Поиск в ширину: обход графа по слоям, от ближних вершин к дальним.
+Breadth-first search: visit a graph layer by layer, nearest vertices first.
 importance: 4
-requires: Графы, Стек и очередь
-Q: Какая структура данных нужна для BFS?
-A: очередь
-K: очередь
-Q(mc): Что находит BFS в невзвешенном графе?
-- *кратчайший путь по числу рёбер
-- минимальное остовное дерево
-- сильно связные компоненты
-Q(self): Какая сложность у BFS?
-A: O(V + E), где V — число вершин, E — число рёбер
+requires: Graphs, Stack and queue
+Q: Which data structure does BFS need?
+A: queue
+K: queue
+Q(mc): What does BFS find in an unweighted graph?
+- *the shortest path by number of edges
+- the minimum spanning tree
+- strongly connected components
+Q(self): What is the complexity of BFS?
+A: O(V + E), where V is the number of vertices and E the number of edges.
 
 ## DFS
-Поиск в глубину: идём вглубь, пока можно, затем возвращаемся.
+Depth-first search: go as deep as possible, then backtrack.
 importance: 4
-requires: Графы, Рекурсия, Стек и очередь
-Q: Какие структуры используются в DFS (явно или через рекурсию)?
-A: стек
-K: стек
-Q(mc): Для чего применяют DFS?
-- поиск кратчайшего пути во взвешенном графе
-- *поиск циклов и топологическая сортировка
-- сортировка массива
-Q(self): Что означают цвета вершин в DFS (белый, серый, чёрный)?
-A: Белая — не посещена, серая — в обработке (на текущем пути), чёрная — полностью обработана
+requires: Graphs, Recursion, Stack and queue
+Q: Which structure does DFS use, explicitly or through recursion?
+A: stack
+K: stack
+Q(mc): What is DFS used for?
+- shortest paths in a weighted graph
+- *finding cycles and topological sort
+- sorting an array
+Q(self): What do the colours white, grey and black mean in DFS?
+A: White is not visited, grey is on the current path, black is fully processed.
 
-## Жадные алгоритмы
-На каждом шаге выбирается локально лучший вариант в надежде получить оптимальный итог.
+## Greedy algorithms
+At each step pick the locally best option, hoping for a best overall result.
 importance: 3
-requires: Сортировки
-Q: Как называется выбор лучшего варианта «здесь и сейчас» без возврата назад?
-A: жадный выбор
-K: жадный
-Q(mc): Для какой задачи жадный алгоритм даёт оптимальный ответ?
-- задача о рюкзаке с неделимыми предметами
-- *выбор максимального числа непересекающихся отрезков
-- задача коммивояжёра
-Q(self): Почему жадный алгоритм не всегда оптимален?
-A: Локально лучший шаг может закрыть путь к лучшему глобальному решению
+requires: Sorting
+Q: What is choosing the best option right now, without going back, called?
+A: greedy choice
+K: greedy
+Q(mc): For which problem does a greedy algorithm give the optimal answer?
+- knapsack with indivisible items
+- *choosing the most non-overlapping intervals
+- travelling salesman
+Q(self): Why is a greedy algorithm not always optimal?
+A: A locally best step can block the globally best solution.
 
-## Динамическое программирование
-Разбиение задачи на перекрывающиеся подзадачи с запоминанием результатов.
+## Dynamic programming
+Split a problem into overlapping subproblems and remember their results.
 importance: 5
-requires: Рекурсия, Хеш-таблицы
-Q: Как называется запоминание уже посчитанных результатов подзадач?
-A: мемоизация
-K: мемоизация
-Q(mc): Какая сложность у чисел Фибоначчи с мемоизацией?
+requires: Recursion, Hash tables
+Q: What is remembering already computed subproblem results called?
+A: memoization
+K: memoization
+Q(mc): What is the complexity of Fibonacci with memoization?
 - O(2^n)
 - *O(n)
 - O(log n)
-Q(self): Какие два свойства должны быть у задачи для динамического программирования?
-A: Перекрывающиеся подзадачи и оптимальная подструктура
+Q(self): Which two properties must a problem have for dynamic programming?
+A: Overlapping subproblems and optimal substructure.
 
-## Алгоритм Дейкстры
-Кратчайшие пути от одной вершины во взвешенном графе с неотрицательными весами.
+## Dijkstra's algorithm
+Shortest paths from one vertex in a graph with non-negative weights.
 importance: 3
-requires: BFS, Жадные алгоритмы
-Q: Какая структура данных ускоряет алгоритм Дейкстры?
-A: приоритетная очередь
-K: приоритетная, очередь
-Q(mc): Что нельзя в графе для алгоритма Дейкстры?
-- циклы
-- *рёбра с отрицательным весом
-- ориентированные рёбра
-Q(self): Какая идея лежит в основе Дейкстры?
-A: Жадно берём вершину с наименьшим известным расстоянием и пересчитываем расстояния до её соседей
+requires: BFS, Greedy algorithms
+Q: Which data structure speeds up Dijkstra's algorithm?
+A: priority queue
+K: priority, queue
+Q(mc): What is not allowed in a graph for Dijkstra's algorithm?
+- cycles
+- *edges with negative weight
+- directed edges
+Q(self): What is the main idea of Dijkstra's algorithm?
+A: Greedily take the vertex with the smallest known distance and update its neighbours.
 
-## Топологическая сортировка
-Порядок вершин ориентированного ацикличного графа, в котором все зависимости идут вперёд.
+## Topological sort
+An order of the vertices of a directed acyclic graph where all dependencies come first.
 importance: 3
-requires: DFS, Стек и очередь
-Q: Для какого типа графов существует топологический порядок?
-A: ориентированный ацикличный граф
-K: ацикличный
-Q(mc): Что означает наличие цикла для топологической сортировки?
-- порядок единственный
-- *порядка не существует
-- порядок обратный
-Q(self): Как работает алгоритм Кана?
-A: Берём вершины без входящих рёбер, убираем их из графа и повторяем
+requires: DFS, Stack and queue
+Q: For which graphs does a topological order exist?
+A: directed acyclic graph
+K: acyclic
+Q(mc): What does a cycle mean for topological sort?
+- the order is unique
+- *no order exists
+- the order is reversed
+Q(self): How does Kahn's algorithm work?
+A: Take vertices with no incoming edges, remove them, and repeat.

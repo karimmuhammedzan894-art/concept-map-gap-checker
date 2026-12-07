@@ -8,7 +8,7 @@ export async function show() {
   const root = $('#tab-report');
   root.replaceChildren();
   if (!state.graph) {
-    root.append(h('div', { class: 'card empty' }, 'Сначала откройте граф во вкладке «Мои графы».'));
+    root.append(h('div', { class: 'card empty' }, 'Open a graph first.'));
     return;
   }
   let r;
@@ -21,8 +21,8 @@ export async function show() {
     h('i', { class: 'dot', style: { background: STATUS[n.status].color } }),
     h('a', { onclick: () => open(n.id) }, n.title),
     h('span', { class: 'spacer' }),
-    h('span', { class: 'small muted' }, n.status === 'unchecked' ? 'не проверен' : pct(n.mastery)));
-  const section = (title, hint, nodes, numbered = false, emptyText = 'Пока пусто') =>
+    h('span', { class: 'small muted' }, n.status === 'unchecked' ? 'unchecked' : pct(n.mastery)));
+  const section = (title, hint, nodes, numbered = false, emptyText = 'Nothing here') =>
     h('div', { class: 'card' }, h('h3', {}, title), h('p', { class: 'small muted' }, hint),
       nodes.length ? h('ul', { class: 'report-list' }, nodes.map((n, i) => item(n, numbered ? h('span', { class: 'num' }, i + 1 + '.') : null)))
                    : h('p', { class: 'small muted' }, emptyText));
@@ -30,22 +30,22 @@ export async function show() {
   const p = r.progress;
   const noAttempts = r.weak.length === 0 && r.unchecked.length === p.total;
   root.append(
-    h('div', { class: 'row' }, h('h2', { style: { margin: 0 } }, 'Отчёт о пробелах: ' + state.graph.title), h('span', { class: 'spacer' }),
-      h('button', { class: 'btn primary', onclick: () => { state.quizNodeId = null; state.go('quiz'); } }, 'Продолжить проверку'),
+    h('div', { class: 'row' }, h('h2', { style: { margin: 0 } }, 'Report: ' + state.graph.title), h('span', { class: 'spacer' }),
+      h('button', { class: 'btn primary', onclick: () => { state.quizNodeId = null; state.go('quiz'); } }, 'Continue quiz'),
       h('button', { class: 'btn danger', onclick: async () => {
-        if (!(await confirmModal('Сбросить весь прогресс по этому графу?', 'Сбросить'))) return;
-        try { await api('DELETE', `/graphs/${state.graph.id}/attempts`); toast('Прогресс сброшен', 'ok'); show(); }
+        if (!(await confirmModal('Reset all progress for this graph?', 'Reset'))) return;
+        try { await api('DELETE', `/graphs/${state.graph.id}/attempts`); toast('Progress reset', 'ok'); show(); }
         catch (e) { toast(e.message, 'error'); }
-      } }, 'Сбросить прогресс')),
+      } }, 'Reset progress')),
     h('div', { class: 'card', style: { marginTop: '14px' } },
-      h('b', {}, `Освоено ${p.mastered} из ${p.total} узлов (${p.percent}%)`),
+      h('b', {}, `${p.mastered} of ${p.total} mastered (${p.percent}%)`),
       h('div', { class: 'progress' }, h('div', { style: { width: p.percent + '%' } })),
-      noAttempts ? h('p', { class: 'small muted' }, 'Вы ещё ничего не проверяли — начните проверку, и здесь появятся пробелы.') : null),
+      noAttempts ? h('p', { class: 'small muted' }, 'Take a quiz to see gaps here.') : null),
     h('div', { class: 'report-grid' },
-      section('С чего начать: корневые пробелы',
-        'Слабые узлы, все пререквизиты которых уже освоены.', r.root_gaps, false,
-        r.weak.length ? 'Корневых пробелов нет: сначала нужно проверить или подтянуть основы слабых узлов.' : 'Пробелов не обнаружено.'),
-      section('Порядок повторения', 'Слабые узлы: основы раньше зависящих от них понятий.', r.review_order, true, 'Повторять пока нечего.'),
-      section('Слабые узлы', 'Проверены, но mastery ниже 60%.', r.weak, false, 'Слабых узлов нет.'),
-      section('Не проверено', 'По этим узлам ещё не было попыток.', r.unchecked, false, 'Все узлы проверялись.')));
+      section('Start here',
+        'Weak nodes whose prerequisites are solid.', r.root_gaps, false,
+        r.weak.length ? 'None. Check or fix prerequisites first.' : 'No gaps.'),
+      section('Review order', 'Basics before what depends on them.', r.review_order, true, 'Nothing to review.'),
+      section('Weak nodes', 'Checked, mastery below 60%.', r.weak, false, 'No weak nodes.'),
+      section('Unchecked', 'No attempts yet.', r.unchecked, false, 'All nodes checked.')));
 }

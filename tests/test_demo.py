@@ -35,7 +35,7 @@ def test_reset_demo_restores_and_clears_progress(tmp_path):
     g.title = "испорчено"
     graphs.save(g)
     reset_demo(DEMO_DIR, graphs, attempts)
-    assert graphs.get("demo-algorithms").title == "Основы алгоритмов"
+    assert graphs.get("demo-algorithms").title == "Algorithm Basics"
     assert attempts.list_attempts_by_graph("demo-algorithms") == []
 
 
@@ -46,4 +46,4 @@ def test_app_seeds_demo_on_first_start(tmp_path, monkeypatch):
     with TestClient(create_app()) as c:
         titles = {g["title"] for g in c.get("/api/graphs").json()}
     dependencies._build_repositories.cache_clear()
-    assert titles == {"Основы алгоритмов", "Как устроен веб-сайт"}
+    assert titles == {"Algorithm Basics", "How a Website Works"}

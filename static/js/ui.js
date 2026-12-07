@@ -31,7 +31,7 @@ export function toast(message, kind = '') {
 // Универсальное модальное окно с формой.
 // fields: [{name, label, type: text|textarea|number|select, value, options, help, rows, show(values)}]
 // validate(values) -> строка с ошибкой или null. Возвращает Promise<values | null>.
-export function modal({ title, text, fields = [], okText = 'Сохранить', danger = false, validate }) {
+export function modal({ title, text, fields = [], okText = 'Save', danger = false, validate }) {
   return new Promise((resolve) => {
     const inputs = {};
     const wrappers = {};
@@ -68,7 +68,7 @@ export function modal({ title, text, fields = [], okText = 'Сохранить',
       }),
       err,
       h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn', onclick: () => close(null) }, 'Отмена'),
+        h('button', { type: 'button', class: 'btn', onclick: () => close(null) }, 'Cancel'),
         h('button', { type: 'submit', class: 'btn ' + (danger ? 'danger' : 'primary') }, okText)),
     );
     const backdrop = h('div', { class: 'backdrop', onmousedown: (e) => { if (e.target === backdrop) close(null); } },
@@ -81,14 +81,8 @@ export function modal({ title, text, fields = [], okText = 'Сохранить',
   });
 }
 
-export async function confirmModal(text, okText = 'Да', danger = true) {
-  return (await modal({ title: 'Подтверждение', text, okText, danger })) !== null;
+export async function confirmModal(text, okText = 'Yes', danger = true) {
+  return (await modal({ title: 'Confirm', text, okText, danger })) !== null;
 }
 
 export function pct(x) { return Math.round(x * 100) + '%'; }
-export function pluralNodes(n) {
-  const m10 = n % 10, m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return `${n} узел`;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} узла`;
-  return `${n} узлов`;
-}

@@ -20,7 +20,7 @@ def _build_repositories() -> tuple[GraphRepository, AttemptRepository]:
                 JsonAttemptRepository(settings.data_dir))
     # elif settings.storage_backend == "sql":
     #     return SqlGraphRepository(...), SqlAttemptRepository(...)
-    raise RuntimeError(f"Неизвестный STORAGE_BACKEND: {settings.storage_backend!r}")
+    raise RuntimeError(f"Unknown STORAGE_BACKEND: {settings.storage_backend!r}")
 
 
 def get_graph_repository() -> GraphRepository:

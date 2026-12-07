@@ -3,24 +3,24 @@ import { api, downloadFile } from './api.js';
 import { $, h, toast, modal, confirmModal } from './ui.js';
 import { state, loadGraphs, loadGraph } from './state.js';
 
-const SAMPLE_MD = `# Моя тема
-Краткое описание темы.
+const SAMPLE_MD = `# My topic
+Short description.
 
-## Основа
-Что это за понятие.
+## Basics
+What it is.
 importance: 5
-Q: Вопрос с коротким ответом?
-A: Ответ
-K: ключевое слово
+Q: Short-answer question?
+A: Answer
+K: keyword
 
-## Продвинутое понятие
-Описание.
-requires: Основа
-Q(mc): Вопрос с вариантами?
-- неверный вариант
-- *верный вариант
-Q(self): Вопрос «сам проверь»?
-A: Эталонный ответ
+## Advanced
+Description.
+requires: Basics
+Q(mc): Multiple-choice question?
+- wrong option
+- *right option
+Q(self): Self-check question?
+A: Reference answer
 `;
 
 let importResult = null;  // последнее сообщение об импорте (предупреждения, ненайденные понятия)
@@ -54,21 +54,21 @@ async function exportGraph(g, format) {
 }
 
 async function renameGraph(g) {
-  const v = await modal({ title: 'Переименовать граф', fields: [
-    { name: 'title', label: 'Название', value: g.title },
-    { name: 'description', label: 'Описание', type: 'textarea', value: g.description }],
-    validate: (v) => (v.title.trim() ? null : 'Название не может быть пустым') });
+  const v = await modal({ title: 'Rename graph', fields: [
+    { name: 'title', label: 'Title', value: g.title },
+    { name: 'description', label: 'Description', type: 'textarea', value: g.description }],
+    validate: (v) => (v.title.trim() ? null : 'Title is required') });
   if (!v) return;
   try { await api('PUT', `/graphs/${g.id}`, { title: v.title.trim(), description: v.description }); await show(); }
   catch (e) { toast(e.message, 'error'); }
 }
 
 async function deleteGraph(g) {
-  if (!(await confirmModal(`Удалить граф «${g.title}» вместе с прогрессом? Это нельзя отменить.`, 'Удалить'))) return;
+  if (!(await confirmModal(`Delete "${g.title}" and its progress? This cannot be undone.`, 'Delete'))) return;
   try {
     await api('DELETE', `/graphs/${g.id}`);
     if (state.graph && state.graph.id === g.id) { state.graph = null; $('#current-graph').replaceChildren(); }
-    toast('Граф удалён', 'ok');
+    toast('Graph deleted', 'ok');
     await show();
   } catch (e) { toast(e.message, 'error'); }
 }
@@ -76,38 +76,38 @@ async function deleteGraph(g) {
 function graphCard(g) {
   return h('div', { class: 'card graph-card' },
     h('h3', {}, g.title),
-    h('div', { class: 'meta' }, `Узлов: ${g.node_count} · связей: ${g.edge_count} · вопросов: ${g.question_count}`),
+    h('div', { class: 'meta' }, `${g.node_count} nodes · ${g.edge_count} links · ${g.question_count} questions`),
     g.description ? h('p', { class: 'small' }, g.description) : null,
     h('div', { class: 'row' },
-      h('button', { class: 'btn primary', onclick: () => openGraph(g.id, 'map') }, 'Открыть карту'),
-      h('button', { class: 'btn', onclick: () => openGraph(g.id, 'quiz') }, 'Проверка'),
-      h('button', { class: 'btn', onclick: () => openGraph(g.id, 'report') }, 'Отчёт'),
+      h('button', { class: 'btn primary', onclick: () => openGraph(g.id, 'map') }, 'Open'),
+      h('button', { class: 'btn', onclick: () => openGraph(g.id, 'quiz') }, 'Quiz'),
+      h('button', { class: 'btn', onclick: () => openGraph(g.id, 'report') }, 'Report'),
       h('span', { class: 'spacer' }),
       h('button', { class: 'btn small', onclick: () => exportGraph(g, 'md') }, '.md'),
       h('button', { class: 'btn small', onclick: () => exportGraph(g, 'json') }, '.json'),
-      h('button', { class: 'btn small', onclick: () => renameGraph(g) }, 'Переименовать'),
-      h('button', { class: 'btn small danger', onclick: () => deleteGraph(g) }, 'Удалить')));
+      h('button', { class: 'btn small', onclick: () => renameGraph(g) }, 'Rename'),
+      h('button', { class: 'btn small danger', onclick: () => deleteGraph(g) }, 'Delete')));
 }
 
 function render(root) {
-  const title = h('input', { type: 'text', placeholder: 'Например: Основы баз данных' });
-  const desc = h('input', { type: 'text', placeholder: 'Описание (необязательно)' });
+  const title = h('input', { type: 'text', placeholder: 'e.g. Databases' });
+  const desc = h('input', { type: 'text', placeholder: 'Description (optional)' });
   const createForm = h('form', { onsubmit: async (e) => {
     e.preventDefault();
-    if (!title.value.trim()) { toast('Введите название графа', 'error'); return; }
+    if (!title.value.trim()) { toast('Enter a title', 'error'); return; }
     try {
       const g = await api('POST', '/graphs', { title: title.value.trim(), description: desc.value });
-      toast('Граф создан: добавьте узлы на карте', 'ok');
+      toast('Graph created', 'ok');
       await openGraph(g.id, 'map');
     } catch (err) { toast(err.message, 'error'); }
   } },
-    h('h3', {}, 'Новый пустой граф'),
-    h('label', { class: 'field' }, h('span', {}, 'Название'), title),
-    h('label', { class: 'field' }, h('span', {}, 'Описание'), desc),
-    h('button', { class: 'btn primary', type: 'submit' }, 'Создать'));
+    h('h3', {}, 'New graph'),
+    h('label', { class: 'field' }, h('span', {}, 'Title'), title),
+    h('label', { class: 'field' }, h('span', {}, 'Description'), desc),
+    h('button', { class: 'btn primary', type: 'submit' }, 'Create'));
 
-  const md = h('textarea', { rows: 14, placeholder: 'Вставьте Markdown-конспект или загрузите файл .md' });
-  const importTitle = h('input', { type: 'text', placeholder: 'По умолчанию — заголовок «# ...» из конспекта' });
+  const md = h('textarea', { rows: 14, placeholder: 'Paste Markdown notes' });
+  const importTitle = h('input', { type: 'text', placeholder: 'Default: first # heading' });
   const file = h('input', { type: 'file', accept: '.md,.markdown,.txt', onchange: async () => {
     if (file.files[0]) md.value = await file.files[0].text();
   } });
@@ -119,7 +119,7 @@ function render(root) {
         { markdown: md.value, title: importTitle.value.trim() || null, missing });
       importResult = r;
       if (!r.saved) { renderResult(); return; }
-      toast('Граф импортирован', 'ok');
+      toast('Graph imported', 'ok');
       if (r.warnings.length) importResult = r; else importResult = null;
       await loadGraphs();
       render(root);
@@ -127,7 +127,7 @@ function render(root) {
     } catch (e) {
       importResult = null;
       resultBox.replaceChildren(h('div', { class: 'notice err' }, e.message,
-        e.data && e.data.cycle ? h('div', { class: 'small' }, 'Цикл: ' + e.data.cycle.join(' → ')) : null));
+        e.data && e.data.cycle ? h('div', { class: 'small' }, 'Cycle: ' + e.data.cycle.join(' → ')) : null));
     }
   }
 
@@ -136,37 +136,37 @@ function render(root) {
     if (!r) { resultBox.replaceChildren(); return; }
     if (!r.saved) {
       resultBox.replaceChildren(h('div', { class: 'notice' },
-        h('b', {}, 'Некоторые понятия из requires не найдены в конспекте:'),
+        h('b', {}, 'Missing concepts:'),
         h('ul', {}, r.missing.map((m) => h('li', {}, m))),
-        h('p', { class: 'small' }, 'Создать для них пустые узлы или импортировать без этих связей? Граф пока не сохранён.'),
+        h('p', { class: 'small' }, 'Create empty nodes or skip those links? Nothing is saved yet.'),
         h('div', { class: 'row' },
-          h('button', { class: 'btn primary', onclick: () => doImport('create') }, 'Создать узлы'),
-          h('button', { class: 'btn', onclick: () => doImport('skip') }, 'Пропустить связи'),
-          h('button', { class: 'btn', onclick: () => { importResult = null; renderResult(); } }, 'Отмена'))));
+          h('button', { class: 'btn primary', onclick: () => doImport('create') }, 'Create nodes'),
+          h('button', { class: 'btn', onclick: () => doImport('skip') }, 'Skip links'),
+          h('button', { class: 'btn', onclick: () => { importResult = null; renderResult(); } }, 'Cancel'))));
       return;
     }
     resultBox.replaceChildren(h('div', { class: 'notice ok' },
-      h('b', {}, 'Граф импортирован.'), r.warnings.length ? ' Предупреждения:' : '',
+      h('b', {}, 'Imported.'), r.warnings.length ? ' Warnings:' : '',
       h('ul', {}, r.warnings.map((w) => h('li', {}, w))),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => openGraph(r.graph_id, 'map') }, 'Открыть карту'))));
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => openGraph(r.graph_id, 'map') }, 'Open'))));
   }
 
   root.replaceChildren(
-    h('h2', {}, 'Мои графы'),
+    h('h2', {}, 'Graphs'),
     state.graphs.length
       ? h('div', { class: 'graph-list' }, state.graphs.map(graphCard))
-      : h('div', { class: 'card empty' }, 'Графов пока нет. Создайте пустой или импортируйте конспект.'),
+      : h('div', { class: 'card empty' }, 'No graphs yet. Create one or import notes.'),
     h('div', { class: 'grid-2' },
       h('div', { class: 'card' }, createForm),
       h('div', { class: 'card' },
-        h('h3', {}, 'Импорт из Markdown'),
-        h('label', { class: 'field' }, h('span', {}, 'Конспект'), md,
-          h('span', { class: 'help' }, '## Понятие — узел; requires: A, B — пререквизиты; Q:/A: — вопросы. Формат описан в README.')),
-        h('label', { class: 'field' }, h('span', {}, 'Файл .md'), file),
-        h('label', { class: 'field' }, h('span', {}, 'Название графа'), importTitle),
+        h('h3', {}, 'Import Markdown'),
+        h('label', { class: 'field' }, h('span', {}, 'Notes'), md,
+          h('span', { class: 'help' }, '## Concept · requires: A, B · Q: / A:')),
+        h('label', { class: 'field' }, h('span', {}, 'File'), file),
+        h('label', { class: 'field' }, h('span', {}, 'Title'), importTitle),
         h('div', { class: 'row' },
-          h('button', { class: 'btn primary', onclick: () => { if (!md.value.trim()) { toast('Вставьте конспект', 'error'); return; } doImport('ask'); } }, 'Импортировать'),
-          h('button', { class: 'btn', onclick: () => { md.value = SAMPLE_MD; } }, 'Вставить пример')),
+          h('button', { class: 'btn primary', onclick: () => { if (!md.value.trim()) { toast('Paste some notes', 'error'); return; } doImport('ask'); } }, 'Import'),
+          h('button', { class: 'btn', onclick: () => { md.value = SAMPLE_MD; } }, 'Example')),
         resultBox)));
   renderResult();
 }

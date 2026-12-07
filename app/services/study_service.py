@@ -33,7 +33,7 @@ class StudyService:
     def _graph(self, graph_id: str) -> ConceptGraph:
         graph = self.graphs.get(graph_id)
         if graph is None:
-            raise NotFoundError(f"Граф «{graph_id}» не найден")
+            raise NotFoundError(f"Graph '{graph_id}' not found")
         return graph
 
     def _analyze(self, graph: ConceptGraph, now: datetime | None = None):
@@ -74,7 +74,7 @@ class StudyService:
                       now: datetime | None = None) -> dict[str, Any]:
         graph = self._graph(graph_id)
         if not graph.questions:
-            raise NotFoundError("В графе пока нет вопросов — добавьте их к узлам")
+            raise NotFoundError("No questions yet. Add some to a node.")
         ids, edges, attempts, states, suspicion = self._analyze(graph, now)
         node_infos = [NodeInfo(n.id, n.importance) for n in graph.nodes]
         priorities = compute_priorities(node_infos, edges, states, suspicion)
@@ -84,13 +84,13 @@ class StudyService:
             if only_node_id is None or q.node_id == only_node_id:
                 questions_by_node.setdefault(q.node_id, []).append(q.id)
         if only_node_id is not None and only_node_id not in questions_by_node:
-            raise NotFoundError("У выбранного узла нет вопросов")
+            raise NotFoundError("This node has no questions")
 
         asked = Counter(a.question_id for a in attempts)
         last_question_id = attempts[-1].question_id if attempts else None
         picked = pick_next_question(priorities, questions_by_node, asked, last_question_id)
         if picked is None:  # недостижимо при непустых вопросах, но на всякий случай
-            raise NotFoundError("Нет подходящих вопросов")
+            raise NotFoundError("No suitable questions")
 
         by_id = {n.id: n for n in graph.nodes}
         question = next(q for q in graph.questions if q.id == picked.question_id)
@@ -115,7 +115,7 @@ class StudyService:
         graph = self._graph(graph_id)
         q = next((q for q in graph.questions if q.id == question_id), None)
         if q is None:
-            raise NotFoundError(f"Вопрос «{question_id}» не найден")
+            raise NotFoundError(f"Question '{question_id}' not found")
         return {"question_id": q.id, "correct_answer": q.correct_answer}
 
     # ---------- ответ ----------
@@ -124,7 +124,7 @@ class StudyService:
         graph = self._graph(graph_id)
         question = next((q for q in graph.questions if q.id == question_id), None)
         if question is None:
-            raise NotFoundError(f"Вопрос «{question_id}» не найден в графе")
+            raise NotFoundError(f"Question '{question_id}' not found in this graph")
         correct = evaluate_answer(question, answer, known)
         attempt = Attempt(graph_id=graph_id, question_id=question.id, node_id=question.node_id,
                           correct=correct, confidence=confidence)
@@ -179,10 +179,10 @@ def public_question(q: Question) -> dict[str, Any]:
 def evaluate_answer(q: Question, answer: str | None, known: bool | None) -> bool:
     if q.type == QuestionType.SELF_CHECK:
         if known is None:
-            raise InvalidDataError("Для вопроса «сам проверь» нужно указать known: знал или не знал")
+            raise InvalidDataError("For a self-check question send known: true or false")
         return known
     if answer is None or not answer.strip():
-        raise InvalidDataError("Нужно указать ответ")
+        raise InvalidDataError("An answer is required")
     if q.type == QuestionType.MULTIPLE_CHOICE:
         return check_multiple_choice(answer, q.correct_answer)
     return check_short_answer(answer, q.correct_answer, q.keywords)
@@ -190,11 +190,11 @@ def evaluate_answer(q: Question, answer: str | None, known: bool | None) -> bool
 
 def _reason_text(code: str, title: str, culprit_title: str | None, mastery: float) -> str:
     if code == "suspicion" and culprit_title:
-        return f"Ты ошибся в узле «{culprit_title}», поэтому проверяем его основу — «{title}»."
+        return f"You missed '{culprit_title}', so we check its prerequisite '{title}'."
     if code == "unchecked":
-        return f"Узел «{title}» ещё не проверялся, а от таких узлов зависит много понятий."
+        return f"'{title}' is not checked yet and other concepts depend on it."
     if code == "weak":
-        return f"Знание узла «{title}» слабое ({round(mastery * 100)}%) — закрепляем."
+        return f"'{title}' is weak ({round(mastery * 100)}%). Practice it."
     if code == "chosen_by_user":
-        return f"Ты выбрал узел «{title}» для проверки."
-    return f"Узел «{title}» уже освоен, но проверим его ещё раз, чтобы не забыть."
+        return f"You chose '{title}'."
+    return f"'{title}' is mastered. Quick refresh."
