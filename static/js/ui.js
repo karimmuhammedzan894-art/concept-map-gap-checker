@@ -86,3 +86,16 @@ export async function confirmModal(text, okText = 'Yes', danger = true) {
 }
 
 export function pct(x) { return Math.round(x * 100) + '%'; }
+
+// Встроенные SVG-иконки (статичные строки, пользовательского текста внутри нет).
+const ICONS = {
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>',
+  cross: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  graph: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+};
+export function icon(name, cls = 'icon') {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="icon ${cls === 'icon' ? '' : cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+  return t.content.firstChild;
+}

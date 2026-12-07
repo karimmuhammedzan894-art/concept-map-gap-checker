@@ -20,18 +20,19 @@ export function createMap(container, { onNode, onEdge, onBackground } = {}) {
     style: [
       { selector: 'node', style: {
         'background-color': 'data(color)', 'width': 'data(size)', 'height': 'data(size)',
-        'label': 'data(label)', 'font-size': 12, 'color': '#1f2430',
-        'text-valign': 'bottom', 'text-margin-y': 5, 'text-wrap': 'wrap', 'text-max-width': 110,
-        'border-width': 2, 'border-color': '#ffffff', 'overlay-opacity': 0 } },
-      { selector: 'node[?suspicion]', style: { 'border-width': 4, 'border-color': '#f97316', 'border-style': 'dashed' } },
-      { selector: 'node.current', style: { 'border-width': 5, 'border-color': '#2563eb', 'border-style': 'solid' } },
-      { selector: 'node:selected', style: { 'border-width': 4, 'border-color': '#2563eb', 'border-style': 'solid' } },
+        'label': 'data(label)', 'font-size': 12, 'font-family': 'Inter, system-ui, sans-serif', 'font-weight': 500, 'color': '#1a2233',
+        'text-valign': 'bottom', 'text-margin-y': 6, 'text-wrap': 'wrap', 'text-max-width': 110,
+        'text-background-color': '#ffffff', 'text-background-opacity': 0.85, 'text-background-padding': 2, 'text-background-shape': 'roundrectangle',
+        'border-width': 3, 'border-color': '#ffffff', 'overlay-opacity': 0 } },
+      { selector: 'node[?suspicion]', style: { 'border-width': 4, 'border-color': '#f08a24', 'border-style': 'dashed' } },
+      { selector: 'node.current', style: { 'border-width': 5, 'border-color': '#3651d4', 'border-style': 'solid' } },
+      { selector: 'node:selected', style: { 'border-width': 4, 'border-color': '#3651d4', 'border-style': 'solid' } },
       { selector: 'edge', style: {
-        'width': 2, 'line-color': '#9aa3b2', 'target-arrow-color': '#9aa3b2',
+        'width': 1.8, 'line-color': '#b6bfd1', 'target-arrow-color': '#b6bfd1',
         'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'arrow-scale': 1.1 } },
-      { selector: 'edge:selected', style: { 'line-color': '#2563eb', 'target-arrow-color': '#2563eb', 'width': 3 } },
-      { selector: '.cycle', style: { 'line-color': '#d9534f', 'target-arrow-color': '#d9534f', 'width': 4,
-                                    'border-color': '#d9534f', 'border-width': 5 } },
+      { selector: 'edge:selected', style: { 'line-color': '#3651d4', 'target-arrow-color': '#3651d4', 'width': 3 } },
+      { selector: '.cycle', style: { 'line-color': '#e0554f', 'target-arrow-color': '#e0554f', 'width': 4,
+                                    'border-color': '#e0554f', 'border-width': 5 } },
     ],
   });
 
@@ -44,7 +45,7 @@ export function createMap(container, { onNode, onEdge, onBackground } = {}) {
   function runLayout() {
     const dagre = ensureDagre();
     const opts = dagre
-      ? { name: 'dagre', rankDir: 'TB', nodeSep: 30, rankSep: 75, animate: false, fit: true, padding: 30 }
+      ? { name: 'dagre', rankDir: 'TB', nodeSep: 56, rankSep: 80, animate: false, fit: true, padding: 30 }
       : { name: 'breadthfirst', directed: true, spacingFactor: 1.2, animate: false, fit: true, padding: 30 };
     cy.layout(opts).run();
   }

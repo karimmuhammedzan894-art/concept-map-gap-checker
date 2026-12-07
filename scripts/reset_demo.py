@@ -16,6 +16,6 @@ if __name__ == "__main__":
     graphs, attempts = get_graph_repository(), get_attempt_repository()
     if "--if-empty" in sys.argv:
         if seed_if_empty(demo_dir, graphs, attempts):
-            print("Первый запуск: созданы демо-графы.")
+            print("First run: demo graphs created.")
     else:
-        print("Демо-графы восстановлены:", ", ".join(reset_demo(demo_dir, graphs, attempts)))
+        print("Demo graphs restored:", ", ".join(reset_demo(demo_dir, graphs, attempts)))

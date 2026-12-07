@@ -199,22 +199,25 @@ function renderOverview() {
   const count = (s) => ms.filter((m) => m.status === s).length;
   setSide(
     h('h3', {}, g.title),
-    g.description ? h('p', { class: 'small' }, g.description) : null,
+    g.description ? h('p', { class: 'small muted' }, g.description) : null,
     h('div', { class: 'stats' },
       h('div', { class: 'stat' }, h('b', {}, g.nodes.length), 'nodes'),
       h('div', { class: 'stat' }, h('b', {}, g.edges.length), 'links'),
       h('div', { class: 'stat' }, h('b', {}, g.questions.length), 'questions')),
-    h('p', { class: 'small' },
-      `Mastered ${count('strong')} · Medium ${count('medium')} · Gaps ${count('weak')} · Unchecked ${count('unchecked')}`),
+    h('div', { class: 'section-label' }, 'Progress'),
+    h('div', { class: 'bar', role: 'img', 'aria-label': 'Progress by status' },
+      ['strong', 'medium', 'weak', 'unchecked'].map((k) => h('i', { style: { width: (100 * count(k) / Math.max(g.nodes.length, 1)) + '%', background: STATUS[k].color } }))),
+    h('div', { class: 'bar-legend' },
+      ['strong', 'medium', 'weak', 'unchecked'].map((k) => h('span', {}, h('i', { class: 'dot', style: { background: STATUS[k].color } }), STATUS[k].label + ' ', h('b', {}, count(k))))),
     showOrder && orderList
-      ? [h('h3', {}, 'Study order'),
-         h('p', { class: 'small muted' }, 'Prerequisites first.'),
+      ? [h('div', { class: 'section-label' }, 'Study order, prerequisites first'),
          h('ol', { class: 'order-list' }, orderList.map((n) => h('li', {}, h('a', { class: 'linklike', href: '#', onclick: (e) => { e.preventDefault(); selected = { type: 'node', id: n.id }; view.select(n.id); renderSide(); } }, n.title))))]
       : h('div', { class: 'hint' }, edit
         ? 'Edit mode: add nodes and links. Click a node or link to change it.'
         : 'Click a node for details.'),
-    h('div', { class: 'row', style: { marginTop: '12px' } },
-      h('button', { class: 'btn primary', onclick: () => { state.quizNodeId = null; state.go('quiz'); } }, 'Start quiz')));
+    h('div', { class: 'row', style: { marginTop: '16px' } },
+      h('button', { class: 'btn primary', onclick: () => { state.quizNodeId = null; state.go('quiz'); } }, 'Start quiz'),
+      h('button', { class: 'btn', onclick: () => { state.explainNodeId = null; state.go('explain'); } }, 'Explain note')));
 }
 
 function renderEdgePanel() {
@@ -239,15 +242,16 @@ function renderNodePanel(node) {
   setSide(
     h('h3', {}, node.title),
     h('div', { class: 'row' }, h('span', { class: 'chip', style: { background: st.color } }, st.label),
-      m.suspicion > 0.05 ? h('span', { class: 'chip', style: { background: '#f97316' } }, 'Suspected') : null,
+      m.suspicion > 0.05 ? h('span', { class: 'chip', style: { background: '#f08a24' } }, 'Suspected') : null,
       h('span', { class: 'small muted' }, '★'.repeat(node.importance) + '☆'.repeat(5 - node.importance))),
     node.description ? h('p', { class: 'small', style: { whiteSpace: 'pre-wrap' } }, node.description) : h('p', { class: 'small muted' }, 'No description.'),
     h('div', { class: 'stats' },
       h('div', { class: 'stat' }, h('b', {}, m.attempts_count ? pct(m.mastery) : '—'), 'mastery'),
       h('div', { class: 'stat' }, h('b', {}, m.attempts_count), 'attempts'),
       h('div', { class: 'stat' }, h('b', {}, questions.length), 'questions')),
-    prereqs.length ? [h('div', { class: 'small muted' }, 'Learn first'), h('ul', { class: 'linklist' }, prereqs.map(link))] : null,
-    dependents.length ? [h('div', { class: 'small muted' }, 'Unlocks'), h('ul', { class: 'linklist' }, dependents.map(link))] : null,
+    m.attempts_count ? h('div', { class: 'meter' }, h('div', { class: 'bar', role: 'img', 'aria-label': 'Mastery' }, h('i', { style: { width: pct(m.mastery), background: st.color } }))) : null,
+    prereqs.length ? [h('div', { class: 'section-label' }, 'Learn first'), h('ul', { class: 'linklist' }, prereqs.map(link))] : null,
+    dependents.length ? [h('div', { class: 'section-label' }, 'Unlocks'), h('ul', { class: 'linklist' }, dependents.map(link))] : null,
     h('div', { class: 'row' },
       questions.length ? h('button', { class: 'btn primary', onclick: () => { state.quizNodeId = node.id; state.go('quiz'); } }, 'Quiz this') : null,
       h('button', { class: 'btn', onclick: () => { state.explainNodeId = node.id; state.go('explain'); } }, 'Explain'),
@@ -261,7 +265,7 @@ function renderNodePanel(node) {
             selected = null; await run(() => api('DELETE', `/graphs/${g.id}/nodes/${node.id}`), 'Node deleted');
           }
         } }, 'Delete')] : null),
-    h('h3', { style: { marginTop: '16px' } }, 'Questions'),
+    h('div', { class: 'section-label' }, 'Questions'),
     questions.length ? h('ul', { class: 'qlist' }, questions.map((q) => h('li', {},
       h('div', { class: 'qtext' }, h('span', { class: 'chip neutral' }, QTYPES[q.type]), ' ', q.text),
       edit ? [

@@ -16,19 +16,19 @@ pick_python() {   # первый найденный Python 3.11 или нове�
 }
 
 if [ ! -x .venv/bin/python ]; then
-  PY=$(pick_python) || { echo "Нужен Python 3.11 или новее (https://www.python.org/downloads/)."; exit 1; }
-  echo "Создаю окружение .venv ($PY)..."
+  PY=$(pick_python) || { echo "Python 3.11 or newer is required: https://www.python.org/downloads/"; exit 1; }
+  echo "Creating .venv ($PY) ..."
   "$PY" -m venv .venv
 fi
 VPY=.venv/bin/python
 
 if ! "$VPY" -c "import fastapi, uvicorn, pydantic, dotenv" 2>/dev/null; then
-  echo "Устанавливаю зависимости..."
+  echo "Installing dependencies ..."
   "$VPY" -m pip --version >/dev/null 2>&1 || "$VPY" -m ensurepip --upgrade
   "$VPY" -m pip install -r requirements.txt
 fi
 
 "$VPY" scripts/reset_demo.py --if-empty
 
-echo "Открой в браузере: http://127.0.0.1:$PORT   (остановить: Ctrl+C)"
+echo "Open http://127.0.0.1:$PORT   (stop: Ctrl+C)"
 exec "$VPY" -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT"

@@ -1,6 +1,6 @@
 // Вкладка «Проверка»: вопрос, ответ, уверенность, результат, обновление карты.
 import { api } from './api.js';
-import { $, h, toast, pct } from './ui.js';
+import { $, h, toast, pct, icon } from './ui.js';
 import { state, STATUS, QTYPES, refreshMastery, nodeById } from './state.js';
 import { createMap } from './map.js';
 
@@ -22,17 +22,17 @@ export async function show() {
   const left = h('div', { class: 'card' });
   const canvas = h('div', { class: 'canvas' });
   root.append(h('div', { class: 'quiz-layout' }, left,
-    h('div', {}, h('div', { class: 'toolbar' }, h('h3', { style: { margin: 0 } }, 'Map')), canvas)));
+    h('div', {}, canvas)));
   view = createMap(canvas, {});
   view.render(state.graph, state.mastery, { relayout: true });
   await loadQuestion(left);
 }
 
 function header(left) {
-  return h('div', { class: 'row', style: { marginBottom: '10px' } },
-    h('h2', { style: { margin: 0 } }, 'Quiz'),
+  return h('div', { class: 'quiz-head' },
+    h('h2', {}, 'Quiz'),
     h('span', { class: 'spacer' }),
-    h('span', { class: 'small muted' }, `${session.correct} / ${session.total} correct`),
+    h('span', { class: 'pill' }, `${session.correct} / ${session.total} correct`),
     state.quizNodeId ? h('button', { class: 'btn small', onclick: () => { state.quizNodeId = null; loadQuestion(left); } }, 'All nodes') : null);
 }
 
@@ -128,11 +128,13 @@ function renderQuestion(left, nq) {
   function showResult(r) {
     const st = state.mastery[nq.node_id];
     feedback.replaceChildren(h('div', { class: 'result ' + (r.correct ? 'good' : 'bad') },
-      h('b', {}, r.correct ? '✓ Correct' : '✗ Wrong'),
-      sc ? null : h('div', { class: 'answer' }, 'Answer: ' + r.correct_answer),
-      !r.correct && confidence >= 4 ? h('div', { class: 'small' }, 'Sure but wrong: this counts extra.') : null,
-      h('div', { class: 'small', style: { marginTop: '6px' } },
-        `${nq.node_title}: ${STATUS[st.status].label}, mastery ${pct(st.mastery)} (${st.attempts_count} attempts)`)),
+      icon(r.correct ? 'check' : 'cross', 'res-icon'),
+      h('div', {},
+        h('div', { class: 'res-title' }, r.correct ? 'Correct' : 'Wrong'),
+        sc ? null : h('div', { class: 'answer' }, 'Answer: ' + r.correct_answer),
+        !r.correct && confidence >= 4 ? h('div', { class: 'small' }, 'Sure but wrong: this counts extra.') : null,
+        h('div', { class: 'small muted', style: { marginTop: '6px' } },
+          `${nq.node_title}: ${STATUS[st.status].label}, mastery ${pct(st.mastery)} (${st.attempts_count} attempts)`))),
       h('div', { class: 'row', style: { marginTop: '12px' } },
         h('button', { class: 'btn primary', onclick: () => loadQuestion(left) }, 'Next'),
         h('button', { class: 'btn', onclick: () => state.go('report') }, 'Report')));
@@ -144,12 +146,12 @@ function renderQuestion(left, nq) {
   submitBtn.addEventListener('click', () => submit({}));
   left.replaceChildren(
     header(left),
-    h('div', { class: 'reason' }, h('b', {}, 'Why: '), nq.reason.text),
+    h('div', { class: 'reason' }, icon('info'), h('div', {}, h('b', {}, 'Why this question: '), nq.reason.text)),
     h('div', { class: 'row' }, h('span', { class: 'chip', style: { background: STATUS[(state.mastery[nq.node_id] || {}).status || 'unchecked'].color } }, nq.node_title),
       h('span', { class: 'chip neutral' }, QTYPES[q.type])),
     h('div', { class: 'qtext-big' }, q.text),
     area,
-    h('div', { class: 'confidence' }, h('div', { class: 'small', style: { fontWeight: 600, marginBottom: '4px' } }, 'How sure are you?'),
+    h('div', { class: 'confidence' }, h('div', { class: 'label' }, 'How sure are you?'),
       h('div', { class: 'scale' }, confButtons)),
     h('div', { class: 'row' }, sc ? knownBtns : submitBtn),
     feedback);

@@ -38,8 +38,9 @@ export async function show() {
         catch (e) { toast(e.message, 'error'); }
       } }, 'Reset progress')),
     h('div', { class: 'card', style: { marginTop: '14px' } },
-      h('b', {}, `${p.mastered} of ${p.total} mastered (${p.percent}%)`),
-      h('div', { class: 'progress' }, h('div', { style: { width: p.percent + '%' } })),
+      h('div', { class: 'big-progress' },
+        h('div', {}, h('div', { class: 'num' }, p.percent + '%'), h('div', { class: 'muted small' }, `${p.mastered} of ${p.total} mastered`)),
+        h('div', { class: 'progress', style: { flex: 1 }, role: 'img', 'aria-label': 'Mastered' }, h('div', { style: { width: p.percent + '%' } }))),
       noAttempts ? h('p', { class: 'small muted' }, 'Take a quiz to see gaps here.') : null),
     h('div', { class: 'report-grid' },
       section('Start here',

@@ -1,6 +1,6 @@
 // Вкладка «Мои графы»: список, создание, импорт и экспорт.
 import { api, downloadFile } from './api.js';
-import { $, h, toast, modal, confirmModal } from './ui.js';
+import { $, h, toast, modal, confirmModal, icon } from './ui.js';
 import { state, loadGraphs, loadGraph } from './state.js';
 
 const SAMPLE_MD = `# My topic
@@ -76,8 +76,8 @@ async function deleteGraph(g) {
 function graphCard(g) {
   return h('div', { class: 'card graph-card' },
     h('h3', {}, g.title),
-    h('div', { class: 'meta' }, `${g.node_count} nodes · ${g.edge_count} links · ${g.question_count} questions`),
-    g.description ? h('p', { class: 'small' }, g.description) : null,
+    g.description ? h('p', { class: 'desc' }, g.description) : null,
+    h('div', { class: 'pills' }, h('span', { class: 'pill' }, `${g.node_count} nodes`), h('span', { class: 'pill' }, `${g.edge_count} links`), h('span', { class: 'pill' }, `${g.question_count} questions`)),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', onclick: () => openGraph(g.id, 'map') }, 'Open'),
       h('button', { class: 'btn', onclick: () => openGraph(g.id, 'quiz') }, 'Quiz'),
@@ -108,8 +108,10 @@ function render(root) {
 
   const md = h('textarea', { rows: 14, placeholder: 'Paste Markdown notes' });
   const importTitle = h('input', { type: 'text', placeholder: 'Default: first # heading' });
-  const file = h('input', { type: 'file', accept: '.md,.markdown,.txt', onchange: async () => {
-    if (file.files[0]) md.value = await file.files[0].text();
+  // Своя кнопка вместо родного поля файла: родное показывает текст на языке системы.
+  const fileName = h('span', { class: 'small muted' }, '.md or .txt');
+  const file = h('input', { type: 'file', accept: '.md,.markdown,.txt', hidden: true, onchange: async () => {
+    if (file.files[0]) { md.value = await file.files[0].text(); fileName.textContent = file.files[0].name; }
   } });
   const resultBox = h('div');
 
@@ -155,14 +157,14 @@ function render(root) {
     h('h2', {}, 'Graphs'),
     state.graphs.length
       ? h('div', { class: 'graph-list' }, state.graphs.map(graphCard))
-      : h('div', { class: 'card empty' }, 'No graphs yet. Create one or import notes.'),
+      : h('div', { class: 'card empty' }, icon('graph', 'big'), h('div', {}, 'No graphs yet.'), h('div', { class: 'small' }, 'Create one below or import notes.')),
     h('div', { class: 'grid-2' },
       h('div', { class: 'card' }, createForm),
       h('div', { class: 'card' },
         h('h3', {}, 'Import Markdown'),
         h('label', { class: 'field' }, h('span', {}, 'Notes'), md,
           h('span', { class: 'help' }, '## Concept · requires: A, B · Q: / A:')),
-        h('label', { class: 'field' }, h('span', {}, 'File'), file),
+        h('div', { class: 'field' }, h('span', {}, 'File'), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => file.click() }, 'Choose file'), fileName, file)),
         h('label', { class: 'field' }, h('span', {}, 'Title'), importTitle),
         h('div', { class: 'row' },
           h('button', { class: 'btn primary', onclick: () => { if (!md.value.trim()) { toast('Paste some notes', 'error'); return; } doImport('ask'); } }, 'Import'),
