@@ -5,8 +5,9 @@ import * as graphs from './graphs.js';
 import * as mapTab from './mapTab.js';
 import * as quiz from './quiz.js';
 import * as report from './report.js';
+import * as explain from './explain.js';
 
-const tabs = { graphs, map: mapTab, quiz, report };
+const tabs = { graphs, map: mapTab, quiz, report, explain };
 
 async function go(name) {
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));

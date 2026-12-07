@@ -54,9 +54,8 @@ def delete_graph(graph_id: str, svc: GraphService = Depends(get_graph_service)):
 @router.post("/graphs/{graph_id}/import", response_model=ImportResult, status_code=201,
              tags=["Import/Export"], summary="Import Markdown notes")
 def import_markdown(graph_id: str, body: ImportRequest, svc: GraphService = Depends(get_graph_service)):
-    """`graph_id = new` — создаёт НОВЫЙ граф из конспекта.
-    Иначе содержимое существующего графа (узлы, связи, вопросы) ЗАМЕНЯЕТСЯ содержимым
-    конспекта, а накопленные попытки сбрасываются (id узлов меняются)."""
+    """`graph_id = new` creates a NEW graph from the notes.
+    Otherwise the nodes, links and questions of that graph are REPLACED and its attempts are cleared."""
     return svc.import_markdown(None if graph_id == "new" else graph_id,
                                body.markdown, body.title, body.missing)
 

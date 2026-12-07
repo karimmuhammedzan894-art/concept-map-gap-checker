@@ -9,3 +9,6 @@ data/attempts/
 *.tmp
 .DS_Store
 .idea/
+
+# Cached AI explanations
+data/explanations/

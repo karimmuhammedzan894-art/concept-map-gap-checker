@@ -250,6 +250,7 @@ function renderNodePanel(node) {
     dependents.length ? [h('div', { class: 'small muted' }, 'Unlocks'), h('ul', { class: 'linklist' }, dependents.map(link))] : null,
     h('div', { class: 'row' },
       questions.length ? h('button', { class: 'btn primary', onclick: () => { state.quizNodeId = node.id; state.go('quiz'); } }, 'Quiz this') : null,
+      h('button', { class: 'btn', onclick: () => { state.explainNodeId = node.id; state.go('explain'); } }, 'Explain'),
       edit ? [
         h('button', { class: 'btn', onclick: async () => {
           const v = await nodeDialog('Edit node', node);

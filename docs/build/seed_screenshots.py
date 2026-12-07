@@ -31,14 +31,14 @@ for q in graph["questions"]:
 # (node title, how many questions, correct?, confidence).
 # Order matters: the two wrong answers come last, so their prerequisites show as "under suspicion".
 PLAN = [
-    ("Массивы", 3, True, 5),                    # green
-    ("Сложность O(n)", 3, True, 5),             # green
-    ("Рекурсия", 3, True, 5),                   # green
-    ("Сортировки", 1, True, 4),                 # yellow
-    ("Стек и очередь", 1, True, 3),             # yellow
-    ("Деревья", 1, True, 4),                    # yellow
-    ("Хеш-таблицы", 1, False, 5),               # red: sure but wrong
-    ("Динамическое программирование", 1, False, 5),  # red: sure but wrong
+    ("Arrays", 3, True, 5),                    # green
+    ("Complexity O(n)", 3, True, 5),             # green
+    ("Recursion", 3, True, 5),                   # green
+    ("Sorting", 1, True, 4),                 # yellow
+    ("Stack and queue", 1, True, 3),             # yellow
+    ("Trees", 1, True, 4),                    # yellow
+    ("Hash tables", 1, False, 5),               # red: sure but wrong
+    ("Dynamic programming", 1, False, 5),  # red: sure but wrong
 ]
 sent = 0
 for title, count, ok, conf in PLAN:
@@ -49,7 +49,7 @@ for title, count, ok, conf in PLAN:
         elif q["type"] == "multiple_choice":
             body["answer"] = q["correct_answer"] if ok else next(o for o in q["options"] if o != q["correct_answer"])
         else:
-            body["answer"] = q["correct_answer"] if ok else "не знаю"
+            body["answer"] = q["correct_answer"] if ok else "I do not know"
         res = call("POST", "/attempts", body)
         assert res["correct"] == ok, (title, q["text"], res)
         sent += 1

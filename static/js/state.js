@@ -5,6 +5,7 @@ export const state = {
   graphs: [],
   graph: null,          // полный открытый граф
   mastery: {},          // node_id -> {mastery, status, attempts_count, suspicion}
+  explainNodeId: null,  // понятие для вкладки Explain (null = весь конспект)
   quizNodeId: null,     // если задан — режим проверки одного узла
   go: () => {},         // переход между вкладками (подставляется в main.js)
 };

@@ -1,0 +1,3 @@
+# Optional: only for EXPLAINER=llm (AI rewrite in the Explain tab).
+# Install with: pip install -r requirements-llm.txt
+anthropic>=0.40

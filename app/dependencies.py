@@ -42,3 +42,16 @@ def get_graph_service() -> GraphService:
 
 def get_study_service() -> StudyService:
     return StudyService(get_graph_repository(), get_attempt_repository())
+
+
+# ---------- Explain: выбор режима local / llm (единственное место) ----------
+from app.services.explainer import Explainer, LlmExplainer, LocalExplainer  # noqa: E402
+
+
+def get_explainer() -> Explainer:
+    settings = load_settings()
+    local = LocalExplainer(get_graph_repository(), get_attempt_repository())
+    if settings.explainer == "llm":
+        return LlmExplainer(local, get_graph_repository(), api_key=settings.anthropic_api_key,
+                            model=settings.explain_model, cache_dir=settings.data_dir / "explanations")
+    return local

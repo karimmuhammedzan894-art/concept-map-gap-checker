@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import graphs, study
+from app.api import explain, graphs, study
 from app.config import PROJECT_ROOT, load_settings
 from app.demo import seed_if_empty
 from app.dependencies import get_attempt_repository, get_graph_repository
@@ -51,6 +51,7 @@ def create_app() -> FastAPI:
 
     app.include_router(graphs.router, prefix="/api")
     app.include_router(study.router, prefix="/api")
+    app.include_router(explain.router, prefix="/api")
 
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -16,6 +16,9 @@ class Settings:
     storage_backend: str  # "json" (в будущем "sql")
     data_dir: Path        # где лежат JSON-файлы
     seed_demo: bool       # создавать демо-графы при первом запуске
+    explainer: str = "local"                                # "local" или "llm"
+    anthropic_api_key: str = field(default="", repr=False)  # только из .env, нигде не логируется
+    explain_model: str = "claude-sonnet-5-5"
 
 
 def load_settings() -> Settings:
@@ -29,4 +32,7 @@ def load_settings() -> Settings:
         storage_backend=os.getenv("STORAGE_BACKEND", "json").lower(),
         data_dir=data_dir,
         seed_demo=os.getenv("SEED_DEMO", "1").lower() not in ("0", "false", "no"),
+        explainer=os.getenv("EXPLAINER", "local").strip().lower(),
+        anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),
+        explain_model=os.getenv("EXPLAIN_MODEL", "").strip() or "claude-sonnet-5-5",
     )
