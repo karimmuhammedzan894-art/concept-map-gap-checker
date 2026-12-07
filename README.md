@@ -35,6 +35,12 @@ Q(mc): Multiple choice?
 - *right
 ```
 
+## Explain
+
+The **Explain** tab explains the whole note or one concept: what it is, why it matters, what to learn first, what it unlocks, the questions you missed and a next step. It works offline (`basic mode`).
+
+Optional AI rewrite in plain words: `pip install -r requirements-llm.txt`, then in `.env` set `EXPLAINER=llm` and `ANTHROPIC_API_KEY=...`. Only concept titles and descriptions are sent, never your answers. Without a key or on any error the built-in text is shown.
+
 ## Where things are
 
 | What | Where |

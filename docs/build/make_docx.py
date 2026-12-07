@@ -13,6 +13,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 
 DOCS = Path(__file__).resolve().parent.parent
+TEST_COUNT = 139     # number of pytest tests, update when it changes
 OUT = DOCS / "Assignment_11.2B.docx"
 
 doc = Document()
@@ -197,13 +198,13 @@ COLUMNS = {
              rule="Format check, uniqueness check", ex="a1b2c3d4", vals=ID_VALS("graphs")),
         dict(name="title", type="VARCHAR(200)", size="NOT NULL, 1-200 chars", key="", req="Yes",
              desc="Name of the graph, shown in the list of graphs.",
-             rule="Presence check, length check 1-200", ex="Основы алгоритмов",
+             rule="Presence check, length check 1-200", ex="Algorithm Basics",
              vals=[("Presence check", "Must be given and not empty (the service also strips spaces).", f"{APP}; {SVC}; DB NOT NULL"),
                    ("Type check", "Text string.", "App (Pydantic); DB (VARCHAR)"),
                    ("Length check", "1 to 200 characters.", f"{APP} (min_length, max_length); DB CHECK")]),
         dict(name="description", type="TEXT", size="NOT NULL, default ''", key="", req="No",
              desc="Free text about the graph. Empty by default.",
-             rule="Type check", ex="Базовые структуры данных и алгоритмы",
+             rule="Type check", ex="Core data structures and algorithms, from arrays to shortest paths.",
              vals=[("Type check", "Text string.", "App (Pydantic); DB (TEXT)"),
                    ("Presence check", "Not required. An empty string is used when nothing is given.", "App default; DB DEFAULT ''")]),
         dict(name="created_at", type="TIMESTAMPTZ", size="NOT NULL, default now()", key="", req="Auto",
@@ -222,14 +223,14 @@ COLUMNS = {
                    ("Referential integrity check", "Must be the id of an existing graph. Deleting the graph deletes its nodes.", "App (service looks the graph up first); DB FOREIGN KEY, ON DELETE CASCADE")]),
         dict(name="title", type="VARCHAR(200)", size="NOT NULL, 1-200 chars, unique per graph", key="", req="Yes",
              desc="Name of the concept, shown on the map.", rule="Presence, length 1-200, uniqueness in the graph",
-             ex="Рекурсия",
+             ex="Recursion",
              vals=[("Presence check", "Must be given and not empty (the service strips spaces).", f"{APP}; {SVC}; DB NOT NULL"),
                    ("Type check", "Text string.", "App (Pydantic); DB (VARCHAR)"),
                    ("Length check", "1 to 200 characters.", f"{APP}; DB CHECK"),
                    ("Uniqueness check", "No two nodes in the same graph have the same title, ignoring upper and lower case.", f"{SVC} (answers 409); DB UNIQUE INDEX on (graph_id, lower(title))")]),
         dict(name="description", type="TEXT", size="NOT NULL, default ''", key="", req="No",
              desc="Short explanation of the concept, shown in the side panel.", rule="Type check",
-             ex="Функция, которая вызывает саму себя на более простой версии задачи.",
+             ex="A function that calls itself on a smaller version of the problem.",
              vals=[("Type check", "Text string.", "App (Pydantic); DB (TEXT)"),
                    ("Presence check", "Not required. An empty string is used when nothing is given.", "App default; DB DEFAULT ''")]),
         dict(name="importance", type="SMALLINT", size="NOT NULL, 1-5, default 3", key="", req="No (default 3)",
@@ -275,7 +276,7 @@ COLUMNS = {
                    ("Lookup (list) check", "Only multiple_choice, short_answer or self_check.", "App (Pydantic Enum); DB CHECK ... IN (...)")]),
         dict(name="text", type="TEXT", size="NOT NULL, at least 1 char", key="", req="Yes",
              desc="The question shown to the student.", rule="Presence check, length check (min 1)",
-             ex="За какое время выполняется доступ к элементу массива по индексу?",
+             ex="How long does it take to read an array element by index?",
              vals=[("Presence check", "Must be given and not empty.", "App (Pydantic); DB NOT NULL"),
                    ("Length check", "At least 1 character (no upper limit in the app).", "App (min_length=1); DB CHECK")]),
         dict(name="options", type="JSONB", size="NOT NULL, default '[]', JSON array of strings", key="", req="Only for multiple_choice",
@@ -290,7 +291,7 @@ COLUMNS = {
                    ("Lookup (list) check", "For multiple_choice it must be exactly one of the options.", "App (Pydantic validator); DB CHECK jsonb_exists(options, correct_answer)")]),
         dict(name="keywords", type="JSONB", size="NOT NULL, default '[]', JSON array of strings", key="", req="No",
              desc="Words that must appear in a short_answer. Used only by short_answer; otherwise an empty list.",
-             rule="Type check (array)", ex='["константное", "o1"]',
+             rule="Type check (array)", ex='["constant", "o1"]',
              vals=[("Type check", "A JSON array of strings.", "App (Pydantic list[str]); DB CHECK jsonb_typeof = 'array'"),
                    ("Presence check", "Optional. An empty list is used when nothing is given.", "App default; DB DEFAULT '[]'")]),
     ],
@@ -375,108 +376,125 @@ table(["Rubric line", "Section"], [
 
 # ================================================================ TASK 1
 H("Task 1. Prototype", 1)
-P("The prototype is the working app. The labels in the app are in Russian. "
-  "The English translation is given in brackets. All screens are in one page with four tabs: "
-  "My graphs, Concept map, Check, Gap report.")
+P("The prototype is the working app. All screens are in one page with five tabs: Graphs, Map, Quiz, Report, Explain. "
+  "The names below are the labels shown in the app.")
 
 # ---- 1.1
 H("1.1 Input form", 2)
-P("The app has three places where the user enters data. Two are on the main page, one is in the Check tab.")
+P("The app has three places where the user enters data. Two are on the main page, one is in the Quiz tab.")
 
 H("A. Create graph form", 3)
 table(["Field / button", "Type", "Required", "What it does"], [
-    ("Название (Name)", "Text box", "Yes", "Name of the new graph. An empty name shows an error message."),
-    ("Описание (Description)", "Text box", "No", "Short description shown on the graph card."),
-    ("Создать (Create)", "Button", "-", "Creates an empty graph and opens the Concept map tab, where the user adds nodes."),
+    ("Title", "Text box", "Yes", "Name of the new graph. An empty title shows an error message."),
+    ("Description (optional)", "Text box", "No", "Short description shown on the graph card."),
+    ("Create", "Button", "-", "Creates an empty graph and opens the Map tab, where the user adds nodes."),
 ], [1.9, 0.9, 0.8, 3.1])
-figure(SHOTS / "01_create_graph.png", "Input form: create an empty graph (the name field holds the example text of the placeholder; nothing is submitted).")
+figure(SHOTS / "01_create_graph.png", "Input form: create an empty graph (the title field holds an example text; nothing is submitted).")
 
 H("B. Markdown import form", 3)
 table(["Field / button", "Type", "Required", "What it does"], [
-    ("Конспект (Notes)", "Large text area", "Yes", "The Markdown notes. ## Heading = one node, requires: = prerequisites, Q: / A: = questions."),
-    ("Файл .md (File)", "File picker", "No", "Loads a .md, .markdown or .txt file into the text area."),
-    ("Название графа (Graph name)", "Text box", "No", "Name of the graph. By default the first # heading of the notes is used."),
-    ("Импортировать (Import)", "Button", "-", "Sends the notes to the server and creates a new graph."),
-    ("Вставить пример (Insert example)", "Button", "-", "Fills the text area with a small example in the correct format."),
-    ("Создать узлы / Пропустить связи / Отмена (Create nodes / Skip links / Cancel)", "Buttons in a warning box", "-",
-     "Shown when requires: names a concept that is not in the notes. The graph is not saved until the user chooses."),
+    ("Notes", "Large text area", "Yes", "The Markdown notes. ## Heading = one node, requires: = prerequisites, Q: / A: = questions."),
+    ("Choose file", "File picker", "No", "Loads a .md, .markdown or .txt file into the text area."),
+    ("Title", "Text box", "No", "Name of the graph. By default the first # heading of the notes is used."),
+    ("Import", "Button", "-", "Sends the notes to the server and creates a new graph."),
+    ("Example", "Button", "-", "Fills the text area with a small example in the correct format."),
+    ("Create nodes / Skip links / Cancel", "Buttons in a warning box", "-",
+     "Shown under \"Missing concepts:\" when requires: names a concept that is not in the notes. The graph is not saved until the user chooses."),
 ], [1.9, 1.0, 0.8, 3.0])
-P("After a successful import the form shows a green box with warnings (if any) and the button "
-  "\"Открыть карту\" (Open map). If the notes contain a cycle, a red box shows the cycle.")
+P("After a successful import the form shows a green box (\"Imported.\") with warnings, if any, and the button \"Open\". "
+  "If the notes contain a cycle, a red box shows the cycle.")
 figure(SHOTS / "02_import.png", "Input form: Markdown import with the example notes inserted.")
 
-H("C. Answer form with confidence selector (Check tab)", 3)
+H("C. Answer form with confidence selector (Quiz tab)", 3)
 table(["Element", "Type", "What it does"], [
-    ("Почему этот вопрос (Why this question)", "Text box (read only)", "Explains why the system chose this node, for example: \"You made a mistake in node X, so we check its basis Y\"."),
-    ("Question text and node name", "Text", "The question and the concept it checks."),
+    ("Why this question", "Text box (read only)", "Explains why the system chose this node, for example: \"You missed 'Dynamic programming', so we check its prerequisite 'Hash tables'.\""),
+    ("Question text, node name, question type", "Text and tags", "The question, the concept it checks and its type."),
     ("Answer, multiple choice", "Radio buttons", "The student picks one option. Compared exactly with the correct option."),
-    ("Answer, short answer (Твой ответ)", "Text box", "Free text. The server ignores case, ё/е and punctuation, allows small typos (Levenshtein distance 1 for short words, 2 for long words) and accepts the answer if all keywords are present. Enter sends the answer."),
-    ("Answer, self check", "Button + 2 buttons", "\"Показать ответ\" (Show answer) shows the reference answer. Then the student presses \"Знал\" (Knew) or \"Не знал\" (Did not know)."),
-    ("Насколько ты уверен в ответе? (How sure are you?)", "5 buttons, 1 to 5", "Confidence selector: 1 guessing, 2 doubt, 3 probably know, 4 know, 5 sure. The student must choose it."),
-    ("Ответить (Answer)", "Button", "Sends the answer. Disabled until an answer and a confidence level are given."),
-    ("Result box", "Text", "Shows right or wrong, the correct answer, a warning if the student was sure (4 or 5) but wrong, and the node status and mastery."),
-    ("Следующий вопрос / Отчёт о пробелах (Next question / Gap report)", "Buttons", "Load the next question or open the gap report."),
+    ("Your answer", "Text box", "Free text for a short-answer question. The server ignores case, ё/е and punctuation, allows small typos (Levenshtein distance 1 for short words, 2 for long words) and accepts the answer if all keywords are present. Enter sends the answer."),
+    ("Show answer, Knew it, Missed", "Buttons", "Self-check question: \"Show answer\" shows the reference answer, then the student marks \"Knew it\" or \"Missed\"."),
+    ("How sure are you?", "5 buttons, 1 to 5", "Confidence selector: 1 guess, 2 unsure, 3 likely, 4 sure, 5 certain. The student must choose it."),
+    ("Answer", "Button", "Sends the answer. Disabled until an answer and a confidence level are given."),
+    ("Result box", "Text", "Shows Correct or Wrong, the correct answer, a note if the student was sure (4 or 5) but wrong, and the node status and mastery."),
+    ("Next, Report", "Buttons", "Load the next question or open the gap report."),
 ], [2.3, 1.3, 3.1])
 P("Confidence is chosen with buttons, so only the values 1 to 5 are possible. "
-  "On the Concept map tab the user can also add concepts and questions in the edit mode. "
+  "On the Map tab the user can also add concepts and questions in the edit mode. "
   "These two dialogs are input forms too:")
 table(["Dialog", "Fields"], [
-    ("Node (Новый узел / Изменить узел)", "Название понятия (Name, required, 1-200 characters), Описание (Description), Важность (Importance, list 1 to 5, default 3)."),
-    ("Question (Новый вопрос / Изменить вопрос)", "Тип вопроса (Type: multiple choice, short answer, self check), Текст вопроса (Question text, required), Варианты ответа (Options, one per line, the right one starts with *; multiple choice only), Правильный (эталонный) ответ (Correct or reference answer; not for multiple choice), Ключевые слова (Keywords, comma separated; short answer only)."),
+    ("Node (New node / Edit node)", "Title (required, 1-200 characters), Description, Importance (list 1 to 5, default 3)."),
+    ("Question (New question / Edit question)", "Type (Short answer, Multiple choice, Self-check), Question (required), Options (one per line, the right one starts with *; multiple choice only), Answer (correct or reference answer; not for multiple choice), Keywords (comma separated; short answer only)."),
 ], [2.3, 4.4])
 figure(SHOTS / "03_answer_form.png", "Input form: a check question with answer options and the confidence selector (1 to 5). The reason for the question is shown above it.")
 
 # ---- 1.2
 H("1.2 Output form", 2)
-P("The app shows results in two places: the concept map and the gap report.")
+P("The app shows results in three places: the concept map, the gap report and the Explain screen.")
 
-H("A. Concept map (Concept map tab)", 3)
+H("A. Concept map (Map tab)", 3)
 P("The graph is drawn from top to bottom. A prerequisite is above the concept that needs it. "
   "The colour shows the knowledge level of each node. The size shows its importance.")
 table(["Visual element", "Meaning"], [
     ("Green node", "Mastered: mastery 80% or more."),
     ("Yellow node", "Medium: mastery from 60% to 80%."),
     ("Red node", "Gap: mastery below 60%."),
-    ("Grey node", "Not checked yet: no attempts."),
-    ("Dashed orange border", "Under suspicion: the student made a mistake in a concept that depends on this one, so this node may be the root cause."),
+    ("Grey node", "Unchecked: no attempts yet."),
+    ("Dashed orange border", "Suspected: the student made a mistake in a concept that depends on this one, so this node may be the root cause."),
     ("Blue border", "Selected node, or the node of the current question."),
     ("Node size", "Bigger node = higher importance (1 to 5)."),
     ("Arrow A -> B", "A is a prerequisite of B."),
 ], [2.0, 4.7])
 table(["Control", "What it does"], [
-    ("Редактирование (Edit mode)", "Turns editing on. Then the buttons below appear and nodes, links and questions can be changed or deleted."),
-    ("+ Узел (+ Node)", "Opens the node dialog to add a concept."),
-    ("-> Связь (-> Link)", "Click the prerequisite node first, then the dependent node. A link that would create a cycle is refused and the cycle is shown in red."),
-    ("№ Порядок изучения (Study order)", "Numbers the nodes in the order they should be learned (topological sort)."),
-    ("Вписать (Fit)", "Zooms the map to fit the screen."),
-    ("Side panel, no node selected", "Graph title, counts of nodes, links and questions, how many nodes are in each status, button \"Начать проверку\" (Start check)."),
-    ("Side panel, node selected", "Name, status, importance stars, description, mastery, number of attempts, number of questions, lists \"Нужно знать сначала\" (prerequisites) and \"Нужно для\" (dependents), button \"Проверить этот узел\" (Check this node), and the list of questions."),
+    ("Edit", "Turns editing on (the button then reads \"Editing\"). The buttons below appear and nodes, links and questions can be changed or deleted."),
+    ("+ Node", "Opens the node dialog to add a concept."),
+    ("→ Link", "Click the prerequisite node first, then the dependent node. A link that would create a cycle is refused and the cycle is shown in red."),
+    ("№ Order", "Numbers the nodes in the order they should be learned (topological sort)."),
+    ("⤢ Fit", "Zooms the map to fit the screen."),
+    ("Side panel, no node selected", "Graph title, tiles with the number of nodes, links and questions, a progress bar by status with counts, and the buttons \"Start quiz\" and \"Explain note\"."),
+    ("Side panel, node selected", "Name, status tag, \"Suspected\" tag, importance stars, description, tiles with mastery, attempts and questions, a mastery bar, the lists \"Learn first\" (prerequisites) and \"Unlocks\" (dependents), the buttons \"Quiz this\" and \"Explain\", and the list of questions."),
 ], [2.3, 4.4])
-figure(SHOTS / "04_concept_map.png", "Output form: the concept map. Green = mastered, yellow = medium, red = gap, grey = not checked, orange dashed border = under suspicion. The side panel shows the selected node: status, mastery, prerequisites, dependents and questions.")
+figure(SHOTS / "04_concept_map.png", "Output form: the concept map. Green = mastered, yellow = medium, red = gap, grey = unchecked, orange dashed border = suspected. The side panel shows the selected node: status, mastery, prerequisites, dependents and questions.")
 
-H("B. Gap report (Gap report tab)", 3)
+H("B. Gap report (Report tab)", 3)
 table(["Part", "What it shows"], [
-    ("Progress bar", "\"Освоено X из N узлов (P%)\": how many nodes are mastered out of all nodes."),
-    ("С чего начать: корневые пробелы (Where to start: root gaps)", "Weak nodes whose prerequisites are all mastered. The student should start with them."),
-    ("Порядок повторения (Review order)", "Weak nodes in topological order: basics first, then the concepts that depend on them."),
-    ("Слабые узлы (Weak nodes)", "Checked nodes with mastery below 60%, with the mastery value."),
-    ("Не проверено (Not checked)", "Nodes that have no attempts yet."),
-    ("Продолжить проверку / Сбросить прогресс (Continue check / Reset progress)", "Go back to the questions, or delete all attempts of this graph."),
+    ("Progress", "A big percentage with a bar and \"3 of 15 mastered\": how many nodes are mastered out of all nodes."),
+    ("Start here", "Root gaps: weak nodes whose prerequisites are all solid. The student should start with them."),
+    ("Review order", "Weak nodes in topological order: basics first, then the concepts that depend on them."),
+    ("Weak nodes", "Checked nodes with mastery below 60%, with the mastery value."),
+    ("Unchecked", "Nodes that have no attempts yet."),
+    ("Continue quiz, Reset progress", "Go back to the questions, or delete all attempts of this graph."),
 ], [2.7, 4.0])
 figure(SHOTS / "05_gap_report.png", "Output form: the gap report with progress, root gaps and review order.")
 
+H("C. Explain screen (Explain tab)", 3)
+P("The Explain tab explains the whole note or one concept in short sections. Concepts are shown as chips with a status colour "
+  "(the same colours as on the map) and their mastery. A click on a chip opens that concept.")
+table(["Part", "What it shows"], [
+    ("This note / Concept switch and concept list", "Chooses between the whole note and one concept."),
+    ("This note: Start with", "Root concepts (no prerequisites)."),
+    ("This note: Key concepts", "The concepts that most other concepts depend on, with the number of dependents."),
+    ("This note: Longest chain", "The longest chain of dependencies, as a row of chips."),
+    ("This note: Study order", "A numbered list of all concepts with one line each, for example \"Needs Arrays. Unlocks 3.\""),
+    ("This note: Warnings", "Concepts without a description, without questions, or not linked to anything."),
+    ("Concept: Next step", "One sentence of advice for the current state, for example \"Fix 'Arrays' first: it is a weak prerequisite.\""),
+    ("Concept: What it is, Why it matters", "The description, and how important the concept is and how many others build on it."),
+    ("Concept: Learn first, Unlocks", "Direct prerequisites and direct dependents, with status and mastery."),
+    ("Concept: Your weak spots", "Questions of this concept that the student last answered wrongly, with the correct answer."),
+    ("basic mode", "A small tag shown when the text comes from the built-in rules and not from the optional AI rewrite (\"In plain words\" card)."),
+], [2.7, 4.0])
+figure(SHOTS / "07_explain.png", "Output form: the Explain tab for one concept, with next step, prerequisites, dependents and missed questions.")
+
 # ---- 1.3
 H("1.3 Main page prototype", 2)
-P("The main page is the tab \"Мои графы\" (My graphs). It opens first. From here the user creates, opens, exports or deletes a graph.")
+P("The main page is the tab \"Graphs\". It opens first. From here the user creates, opens, exports or deletes a graph.")
 table(["Area (top to bottom)", "Content"], [
-    ("Top bar", "Name of the app, four tabs (My graphs, Concept map, Check, Gap report) and the name of the open graph (\"Открыт граф: ...\")."),
-    ("List of graphs", "One card per graph: title, \"Узлов: N · связей: N · вопросов: N\" (nodes, links, questions) and the description."),
-    ("Buttons on each card", "\"Открыть карту\" (Open map), \"Проверка\" (Check), \"Отчёт\" (Report), \".md\" and \".json\" (export), \"Переименовать\" (Rename), \"Удалить\" (Delete, asks for confirmation)."),
-    ("Lower left", "Create graph form (see 1.1 A)."),
-    ("Lower right", "Markdown import form (see 1.1 B)."),
+    ("Top bar", "Logo and name of the app, five tabs (Graphs, Map, Quiz, Report, Explain) and the name of the open graph (\"Graph: ...\")."),
+    ("List of graphs", "One card per graph: title, description and tags such as \"15 nodes\", \"22 links\", \"45 questions\"."),
+    ("Buttons on each card", "\"Open\", \"Quiz\", \"Report\", \".md\" and \".json\" (export), \"Rename\", \"Delete\" (asks for confirmation)."),
+    ("Lower left", "\"New graph\" form (see 1.1 A)."),
+    ("Lower right", "\"Import Markdown\" form (see 1.1 B)."),
 ], [2.0, 4.7])
-P("Two demo graphs are created on the first run: \"Основы алгоритмов\" (15 nodes) and \"Как устроен веб-сайт\" (10 nodes).")
-figure(SHOTS / "06_main_page.png", "Main page (My graphs): the list of graphs with the create and import forms.")
+P("Two demo graphs are created on the first run: \"Algorithm Basics\" (15 nodes) and \"How a Website Works\" (10 nodes).")
+figure(SHOTS / "06_main_page.png", "Main page (Graphs): the list of graphs with the create and import forms.")
 
 # ================================================================ TASK 2
 new_section(landscape=True)
@@ -632,7 +650,8 @@ bullets([
     ("Short answers are checked fairly. ", "Case, ё/е and punctuation are ignored, and small typos are accepted (Levenshtein distance 1 or 2). Keywords allow different correct wordings."),
     ("The data stays on the student's computer. ", "The data is saved in local JSON files. There is no account, no database server to install, and nothing is sent to other people. Writes are atomic, so a crash does not damage a file."),
     ("The database can be changed later. ", "Services use only the repository interfaces, so PostgreSQL can replace JSON in one place (dependencies.py) without changing the algorithms or the API."),
-    ("It is tested. ", "112 automated tests cover the algorithms, the Markdown parser and the API."),
+    ("It explains the notes. ", "The Explain tab lists the root concepts, the key concepts, the longest chain of dependencies and a study order with one line per concept. For one concept it shows what to learn first, what it unlocks, the questions the student missed and one next step. It works without internet; an optional AI mode only rewrites the text in plain words."),
+    ("It is tested. ", f"{TEST_COUNT} automated tests cover the algorithms, the Markdown parser, the Explain logic and the API."),
 ])
 H("Limits of the future system", 2)
 bullets([
@@ -643,9 +662,10 @@ bullets([
     ("Answer checking is shallow. ", "A short answer is compared by words and typos, not by meaning. A correct answer in different words can be marked wrong, and an answer with all keywords in a wrong sentence can be marked right. Self check depends on the honesty of the student."),
     ("A graph must have no cycles. ", "Concepts that need each other cannot be modelled. Real topics sometimes have such loops, and the user must break them."),
     ("It needs internet for the map. ", "Cytoscape.js and dagre are loaded from a CDN. Without internet the map does not draw."),
-    ("Only one language and one device type. ", "The interface is in Russian only. The layout is made for a laptop screen. The app was run and tested only on macOS with Chrome."),
+    ("English only, tested on one system. ", "The interface is in English only. The layout is made for a laptop screen and shrinks to a phone width. The app was run and tested only on macOS with Chrome."),
     ("History is lost on some actions. ", "Importing Markdown into an existing graph replaces its content and clears its attempts. In the JSON version, deleting a node leaves orphan attempts that are ignored."),
-    ("No automatic tests for the web page. ", "The 112 tests cover the server only. The screens were checked by hand."),
+    ("No automatic tests for the web page. ", f"The {TEST_COUNT} tests cover the server only. The screens were checked by hand."),
+    ("The AI explanation is optional and sends data out. ", "The AI rewrite needs an API key and internet. It sends only concept titles and descriptions to an outside service, never the answer history. Without a key the app shows the built-in text (basic mode)."),
 ])
 
 # ================================================================ TASK 5

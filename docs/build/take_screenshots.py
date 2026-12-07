@@ -1,6 +1,7 @@
-"""Takes the 6 documentation screenshots (1440x900) from a TEMPORARY server with demo data.
+"""Takes the 7 documentation screenshots (1440x900) from a TEMPORARY server with demo data.
 Usage: python docs/build/take_screenshots.py http://127.0.0.1:8001
-Needs: pip install playwright, and Google Chrome installed (channel="chrome")."""
+Needs: pip install playwright, and Google Chrome installed (channel="chrome").
+The server must be started with a temporary DATA_DIR and filled with docs/build/seed_screenshots.py."""
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ with sync_playwright() as p:
     page.wait_for_selector(".graph-card")
 
     def shot(name):
+        page.mouse.move(2, 2)
         page.wait_for_timeout(700)
         page.screenshot(path=str(OUT / name))
         print("saved", name)
@@ -24,18 +26,17 @@ with sync_playwright() as p:
     # 6. main page
     shot("06_main_page.png")
 
-    # 1. create graph form (focus the name field)
-    page.get_by_role("heading", name="Новый пустой граф").scroll_into_view_if_needed()
-    page.locator("input[placeholder^='Например']").fill("Основы баз данных")  # the placeholder example, not submitted
+    # 1. create graph form (the title holds an example text, nothing is submitted)
+    page.locator("input[placeholder^='e.g.']").fill("Databases")
     shot("01_create_graph.png")
 
     # 2. import form with the example inserted
-    page.get_by_role("button", name="Вставить пример").click()
-    page.get_by_role("heading", name="Импорт из Markdown").scroll_into_view_if_needed()
+    page.locator("input[placeholder^='e.g.']").fill("")
+    page.get_by_role("button", name="Example").click()
     shot("02_import.png")
 
-    # 3. answer form: open the graph in the check tab, choose confidence 4 (not submitted)
-    page.locator(".graph-card").get_by_role("button", name="Проверка", exact=True).click()
+    # 3. answer form: open the quiz, choose confidence 4 (not submitted)
+    page.locator(".graph-card").get_by_role("button", name="Quiz", exact=True).click()
     page.wait_for_selector(".qtext-big")
     page.wait_for_timeout(1200)
     page.locator(".confidence .scale button").nth(3).click()
@@ -46,11 +47,14 @@ with sync_playwright() as p:
     page.wait_for_selector(".report-grid")
     shot("05_gap_report.png")
 
-    # 4. concept map with the side panel of one node (the report link opens the map with the node selected)
-    page.locator("[data-tab=report]").click()
-    page.wait_for_selector(".report-grid")
-    page.locator(".report-list a", has_text="Хеш-таблицы").first.click()
+    # 4. concept map with the panel of one node (a report link opens the map with the node selected)
+    page.locator(".report-list a", has_text="Hash tables").first.click()
     page.wait_for_selector(".map-layout .qlist")
     page.wait_for_timeout(1500)
     shot("04_concept_map.png")
+
+    # 7. Explain tab for the same concept (button in the node panel)
+    page.locator("#tab-map").get_by_role("button", name="Explain", exact=True).click()
+    page.wait_for_selector(".next-step")
+    shot("07_explain.png")
     browser.close()
