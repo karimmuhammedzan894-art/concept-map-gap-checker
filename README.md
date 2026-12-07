@@ -58,4 +58,4 @@ Optional AI rewrite in plain words: `pip install -r requirements-llm.txt`, then 
 ## Links
 
 - Repository: https://github.com/karimmuhammedzan894-art/concept-map-gap-checker
-- Live demo: TODO
+- Live demo: https://concept-map-gap-checker.onrender.com
