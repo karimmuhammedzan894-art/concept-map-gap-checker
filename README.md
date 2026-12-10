@@ -49,7 +49,7 @@ Optional AI rewrite in plain words: `pip install -r requirements-llm.txt`, then 
 | ERD and PostgreSQL schema (design only) | `docs/erd.png`, `db/schema.sql` |
 | Graph algorithms | `app/algorithms/` |
 | Tests | `tests/` (`python -m pytest`) |
-| Russian README and defence notes | `README.ru.md`, `docs/DEFENSE.md` |
+| Russian README | `README.ru.md` |
 
 ## Hosted demo
 

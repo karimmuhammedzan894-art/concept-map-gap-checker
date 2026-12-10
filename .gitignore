@@ -12,3 +12,6 @@ data/attempts/
 
 # Cached AI explanations
 data/explanations/
+
+# Personal notes, not part of the repository
+docs/DEFENSE.md
