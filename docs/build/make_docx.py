@@ -41,7 +41,7 @@ for name, size in (("Heading 1", 18), ("Heading 2", 14), ("Heading 3", 12)):
     st = doc.styles[name]
     st.font.name = "Calibri"
     st.font.size = Pt(size)
-    st.font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
+    st.font.color.rgb = RGBColor(0x7A, 0x2E, 0x24)
     st.element.rPr.rFonts.set(qn("w:eastAsia"), "Calibri")
 
 sec = doc.sections[0]
@@ -129,7 +129,7 @@ def figure(path, caption, width_cm=16, height_cm=None):
     cap.paragraph_format.space_after = Pt(12)
 
 
-def table(headers, rows, widths, font=9.5, header_fill="1F3A5F"):
+def table(headers, rows, widths, font=9.5, header_fill="EADFCB"):
     t = doc.add_table(rows=1, cols=len(headers))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -144,7 +144,7 @@ def table(headers, rows, widths, font=9.5, header_fill="1F3A5F"):
         run = c.paragraphs[0].add_run(h)
         run.bold = True
         run.font.size = Pt(font)
-        run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        run.font.color.rgb = RGBColor(0x2B, 0x22, 0x1C)
     for row in rows:
         cells = t.add_row().cells
         no_split(t.rows[-1])
@@ -175,7 +175,7 @@ def table(headers, rows, widths, font=9.5, header_fill="1F3A5F"):
         el.set(qn("w:val"), "single")
         el.set(qn("w:sz"), "4")
         el.set(qn("w:space"), "0")
-        el.set(qn("w:color"), "8A94A6")
+        el.set(qn("w:color"), "9C8F7E")
         borders.append(el)
     tblPr.append(borders)
     doc.add_paragraph().paragraph_format.space_after = Pt(4)
@@ -200,7 +200,7 @@ def hyperlink(paragraph, url, text):
     link.set(qn("r:id"), rid)
     run = OxmlElement("w:r")
     rpr = OxmlElement("w:rPr")
-    color = OxmlElement("w:color"); color.set(qn("w:val"), "1F4FD8"); rpr.append(color)
+    color = OxmlElement("w:color"); color.set(qn("w:val"), "0563C1"); rpr.append(color)
     underline = OxmlElement("w:u"); underline.set(qn("w:val"), "single"); rpr.append(underline)
     run.append(rpr)
     t = OxmlElement("w:t"); t.text = text; run.append(t)
@@ -241,7 +241,7 @@ def setup_header_footer():
     section = doc.sections[0]
     hp = section.header.paragraphs[0]
     hr = hp.add_run(f"{LEARNER}  |  11.2B New system implementation  |  Concept Map & Gap Checker")
-    hr.font.size = Pt(9); hr.font.color.rgb = RGBColor(0x56, 0x60, 0x75)
+    hr.font.size = Pt(9); hr.font.color.rgb = RGBColor(0x6B, 0x60, 0x55)
     fp = section.footer.paragraphs[0]
     fp.alignment = 1
     fr = fp.add_run(f"{LEARNER}  |  Page ")
@@ -423,7 +423,7 @@ t = doc.add_paragraph()
 r = t.add_run("11.2B New system implementation")
 r.bold = True
 r.font.size = Pt(24)
-r.font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
+r.font.color.rgb = RGBColor(0x7A, 0x2E, 0x24)
 RP(("Learner's name: ", True), (LEARNER, False))
 RP(("Project: ", True), ("Concept Map & Gap Checker", False))
 P("Concept Map & Gap Checker is a web app. It turns a topic or a set of notes into a graph of concepts and prerequisites, "
@@ -474,6 +474,8 @@ for step in [
 doc.add_page_break()
 H("Where to find each marking point", 2)
 table(["Marking point (descriptor)", "Where in this document"], [
+    ("Target users of the system", "0.1 Target users"),
+    ("Inputs and outputs of the system", "0.2 Inputs and outputs"),
     ("Draw DFD and flowchart of the future system", "Design diagrams (DFD and flowcharts), D1 to D4"),
     ("Task 1: develops input form", "1.1 Input form"),
     ("Task 1: develops output form", "1.2 Output form"),
@@ -488,23 +490,67 @@ table(["Marking point (descriptor)", "Where in this document"], [
     ("Task 3-4: writes down benefits of the future system", "Task 3-4, Benefits of the future system"),
     ("Task 3-4: writes down limits of the future system", "Task 3-4, Limits of the future system"),
     ("Task 5: defines software requirements", "Task 5, Software requirements"),
-    ("Task 5: defines hardware requirements", "Task 5, Hardware requirements"),
+    ("Task 5: defines hardware requirements", "Task 5, Main hardware components and Hardware requirements"),
 ], [3.6, 3.1])
+
+# ================================================================ OVERVIEW: USERS, INPUTS, OUTPUTS
+doc.add_page_break()
+H("0. Who the system is for and what it does with data", 1)
+H("0.1 Target users", 2)
+P("The system is designed for both students and teachers, but the main user is the student. "
+  "Both use the same web page; there are no separate accounts or log-ins, the difference is only in what each person does with the app.")
+table(["User", "Who exactly", "What they do in the system", "Main screens"], [
+    (("Student (main user)", True), "Secondary school and first-year university students (about 14 to 19 years old) "
+     "who revise a topic for a test or an exam, for example Computer Science.",
+     "Answers quiz questions and chooses a confidence level, looks at the coloured map, reads the gap report and the Explain tab, "
+     "and can also import their own notes to make a graph.", "Quiz, Map, Report, Explain"),
+    (("Teacher / tutor", True), "A subject teacher or tutor who prepares material for a class or for one student.",
+     "Writes the notes in Markdown (concepts, prerequisites, questions), imports or builds the graph, checks it for cycles, "
+     "exports it as .md or .json and gives the file to the students. Can open a student's report on the student's computer to plan a lesson.",
+     "Graphs, Map (edit mode), Report"),
+], [1.3, 1.7, 2.6, 1.1])
+P("Not target users: primary school pupils (the topics and the notes format are too complex) and large schools that need "
+  "a class register with many students in one place; for that, accounts and a shared database must be added first (see Task 3-4, Limits).", italic=True, size=10)
+
+H("0.2 Inputs and outputs", 2)
+P("Inputs are the data the user types or chooses. Outputs are the results the system calculates and shows. "
+  "The same split is used in the DFDs and flowcharts (input = brick red, output = olive green).")
+P("Inputs (data entered by the user)", bold=True)
+table(["#", "Input", "Entered by", "Format and check", "Where"], [
+    ("I1", "Graph title and description", "Teacher or student", "Text; title required, 1-200 characters", "Graphs: New graph"),
+    ("I2", "Markdown notes", "Teacher or student", "Text or a .md / .markdown / .txt file; ## heading = concept, requires: = prerequisites, Q: / A: = questions; at least one concept, no cycles", "Graphs: Import Markdown"),
+    ("I3", "Concept", "Teacher", "Title (required, 1-200 characters, unique in the graph), description, importance 1 to 5", "Map: + Node"),
+    ("I4", "Prerequisite link", "Teacher", "Two concepts chosen by clicking; must not be the same concept and must not create a cycle", "Map: → Link"),
+    ("I5", "Question", "Teacher", "Type (multiple choice, short answer, self-check), question text, options, correct answer, keywords", "Map: question dialog"),
+    ("I6", "Answer to a question", "Student", "Chosen option, typed text, or \"Knew it\" / \"Missed\"", "Quiz"),
+    ("I7", "Confidence level", "Student", "One button from 1 (guess) to 5 (certain); required before \"Answer\"", "Quiz"),
+    ("I8", "Requests and choices", "Both", "Open a graph, choose a concept, Explain, Reset progress (asks to confirm), export", "All tabs"),
+], [0.35, 1.35, 1.05, 2.75, 1.2], font=9)
+P("Outputs (results produced by the system)", bold=True)
+table(["#", "Output", "Shown to", "What it contains", "Where"], [
+    ("O1", "Coloured concept map", "Both", "Every concept as a node: green = mastered (80%+), yellow = medium, red = gap (below 60%), grey = unchecked, orange dashed border = suspected root cause", "Map"),
+    ("O2", "Next question and its reason", "Student", "The question chosen by priority, with a sentence explaining why it was chosen", "Quiz"),
+    ("O3", "Result of an answer", "Student", "Correct or Wrong, the right answer, a \"sure but wrong\" note, the new mastery % of the concept", "Quiz"),
+    ("O4", "Gap report", "Both", "Progress % (\"3 of 15 mastered\"), root gaps (\"Start here\"), review order, weak and unchecked concepts", "Report"),
+    ("O5", "Explanation", "Both", "Whole note: start concepts, key concepts, longest chain, study order, warnings. One concept: next step, learn first, unlocks, weak spots", "Explain"),
+    ("O6", "Export file", "Teacher", "The graph as a Markdown (.md) or JSON (.json) file, used to share or back up", "Graphs"),
+    ("O7", "Messages and warnings", "Both", "Errors such as an empty title, a cycle (shown in red) or missing concepts after an import", "All forms"),
+], [0.35, 1.35, 0.8, 3.1, 1.1], font=9)
 
 # ================================================================ DESIGN DIAGRAMS
 new_section(landscape=True)
 H("Design diagrams (DFD and flowcharts)", 1)
 P("The diagrams follow the real code: app/services, app/algorithms and app/parsers. "
-  "Colours show where data is entered (input, blue), processed (grey), stored (orange) and shown (output, green).")
+  "Colours show where data is entered (input, brick red), processed (grey), stored (ochre) and shown (output, olive green).")
 H("D1 DFD level 0 (context diagram)", 2)
-P("The whole app is one process. The student sends notes and graph edits, answers with confidence, and requests (blue arrows). "
-  "The app returns the map with status colours, the next question with its reason and result, the gap report and explanations (green arrows). "
+P("The whole app is one process. The user (a student or a teacher, see section 0.1) sends notes and graph edits, answers with confidence, and requests (red arrows). "
+  "The app returns the map with status colours, the next question with its reason and result, the gap report and explanations (olive green arrows). "
   "The optional LLM service only gets concept titles and descriptions and returns plain text; it never sees the answers.")
 figure(DIAG / "dfd_level0.png", "DFD level 0 (Gane-Sarson notation).", width_cm=22)
 doc.add_page_break()
 H("D2 DFD level 1", 2)
 P("There are four processes: 1.0 import and manage graphs, 2.0 quiz and check answers, 3.0 calculate mastery, suspicion and gaps, 4.0 explain. "
-  "Orange arrows show stored data: D1 Graphs (nodes, links, questions), D2 Attempts (every answer with confidence and time), "
+  "Ochre arrows show stored data: D1 Graphs (nodes, links, questions), D2 Attempts (every answer with confidence and time), "
   "D3 Explanation cache (AI texts). Mastery, suspicion and gaps are not stored; process 3.0 calculates them from D1 and D2 each time.")
 figure(DIAG / "dfd_level1.png", "DFD level 1 (Gane-Sarson notation), same symbols as level 0.", width_cm=20.5)
 
@@ -592,7 +638,7 @@ table(["Visual element", "Meaning"], [
     ("Red node", "Gap: mastery below 60%."),
     ("Grey node", "Unchecked: no attempts yet."),
     ("Dashed orange border", "Suspected: the student made a mistake in a concept that depends on this one, so this node may be the root cause."),
-    ("Blue border", "Selected node, or the node of the current question."),
+    ("Teal border", "Selected node, or the node of the current question."),
     ("Node size", "Bigger node = higher importance (1 to 5)."),
     ("Arrow A -> B", "A is a prerequisite of B."),
 ], [2.0, 4.7])
@@ -818,7 +864,7 @@ bullets([
     ("The mastery formula is a heuristic. ", "The weights, the 14-day half-life and the thresholds 0.6 and 0.8 were chosen by the author and have not been tested on real students."),
     ("Answer checking is shallow. ", "A short answer is compared by words and typos, not by meaning. A correct answer in other words can be marked wrong. Self-check depends on the honesty of the student."),
     ("A graph must have no cycles. ", "Concepts that need each other cannot be modelled; the user must break such a loop."),
-    ("Some parts need internet. ", "The map libraries and the Inter font load from the web. The optional AI explanation needs a key and sends concept titles and descriptions (never answers) to an outside service; without it the app shows the built-in text (basic mode)."),
+    ("Some parts need internet. ", "The map libraries and the Source Sans 3 font load from the web. The optional AI explanation needs a key and sends concept titles and descriptions (never answers) to an outside service; without it the app shows the built-in text (basic mode)."),
     ("English only and tested on one system. ", "The interface is English only. The app was run and tested only on macOS with Chrome, and the " + f"{TEST_COUNT} automatic tests cover the server, not the web page."),
 ])
 
@@ -836,11 +882,26 @@ table(["Item", "Minimum", "Recommended"], [
     ("pydantic, python-dotenv", "pydantic 2.6, python-dotenv 1.0", "Tested: pydantic 2.14.4, python-dotenv 1.2.4"),
     ("pytest, httpx (to run the tests)", "pytest 8.0, httpx 0.27", "Tested: pytest 9.2.0, httpx 0.28.1"),
     ("Web browser", "Current Chrome, Edge, Firefox or Safari with JavaScript modules", "Latest Chrome (tested)"),
-    ("Front-end libraries and font", "Loaded from the internet on the first visit: Cytoscape.js 3.30.2, dagre 0.8.5, cytoscape-dagre 2.5.0, Inter font (a system font is used without internet)", "Same"),
+    ("Front-end libraries and font", "Loaded from the internet on the first visit: Cytoscape.js 3.30.2, dagre 0.8.5, cytoscape-dagre 2.5.0, Source Sans 3 font (a system font is used without internet)", "Same"),
     ("Optional AI explanation", "Not needed. Without it the app uses built-in rules.", "anthropic package (requirements-llm.txt) and an API key in .env"),
     ("Future database", "PostgreSQL 14", "PostgreSQL 16 with SQLAlchemy 2 and psycopg 3"),
     ("Tools", "pip (or uv) to install the libraries", "git for version control"),
 ], [1.9, 2.9, 1.9])
+
+
+H("Main hardware components", 2)
+P("These are the parts of a computer that the system uses, grouped as input, output, processing, storage and communication. "
+  "One laptop or desktop is enough for one student or teacher.")
+table(["Component", "Type", "What it is used for in this system", "Minimum"], [
+    ("Keyboard", "Input", "Typing notes, titles, questions and short answers (Enter sends the answer).", "Any standard keyboard"),
+    ("Mouse or touchpad", "Input", "Clicking buttons and confidence levels, choosing nodes, drawing links, moving and zooming the map.", "Any mouse or touchpad"),
+    ("Monitor (screen)", "Output", "Shows the coloured map, the quiz, the gap report and the Explain tab.", "1366 x 768"),
+    ("Printer (optional)", "Output", "Printing the gap report or the exported notes from the browser. Not needed to use the app.", "Any printer"),
+    ("Processor (CPU)", "Processing", "Runs the Python server: checks answers, calculates mastery and suspicion, checks for cycles, sorts the study order.", "64-bit dual-core, about 1.5 GHz"),
+    ("Memory (RAM)", "Processing", "Holds the running server (about 60 to 100 MB), the web browser and the operating system.", "4 GB"),
+    ("Storage (SSD or HDD)", "Storage", "Keeps Python, the libraries, the project and the data files (graphs and attempts).", "300 MB free"),
+    ("Network adapter (Wi-Fi or Ethernet)", "Communication", "Loads the map libraries on the first visit, opens the hosted demo, and sends text to the optional AI service.", "Any broadband connection"),
+], [1.5, 1.0, 3.0, 1.2], font=9)
 
 H("Hardware requirements", 2)
 P("A. Student laptop, running the app locally (one user)", bold=True)

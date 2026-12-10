@@ -242,7 +242,7 @@ function renderNodePanel(node) {
   setSide(
     h('h3', {}, node.title),
     h('div', { class: 'row' }, h('span', { class: 'chip', style: { background: st.color } }, st.label),
-      m.suspicion > 0.05 ? h('span', { class: 'chip', style: { background: '#f08a24' } }, 'Suspected') : null,
+      m.suspicion > 0.05 ? h('span', { class: 'chip', style: { background: '#e07b1a' } }, 'Suspected') : null,
       h('span', { class: 'small muted' }, '★'.repeat(node.importance) + '☆'.repeat(5 - node.importance))),
     node.description ? h('p', { class: 'small', style: { whiteSpace: 'pre-wrap' } }, node.description) : h('p', { class: 'small muted' }, 'No description.'),
     h('div', { class: 'stats' },

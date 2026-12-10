@@ -16,10 +16,12 @@ from matplotlib.patches import Ellipse, FancyBboxPatch, Polygon, Rectangle
 
 OUT = Path(__file__).resolve().parent.parent / "diagrams"
 OUT.mkdir(exist_ok=True)
-INK = "#1a2233"
-BLUE, GREEN, ORANGE, GREY = "#2f5fd0", "#1f8f5f", "#d9822b", "#5b6578"
-FILL = {"input": "#d9e5ff", "output": "#d6f1e2", "process": "#eceff4", "storage": "#ffe4c4",
-        "decision": "#fff2c9", "term": "#ffffff", "entity": "#dbe9ff", "store": "#ffe9d0"}
+matplotlib.rcParams["font.family"] = ["Arial", "Helvetica", "DejaVu Sans"]
+# Muted "printed textbook" colours: brick red = input, olive green = output, ochre = storage.
+INK = "#222222"
+IN_C, OUT_C, STORE_C, GREY = "#9a3324", "#4f6f2a", "#a8701c", "#666666"
+FILL = {"input": "#f5e4df", "output": "#e8eedc", "process": "#f1f1ef", "storage": "#f6ead2",
+        "decision": "#faf3d9", "term": "#ffffff", "entity": "#f5e4df", "store": "#f6ead2"}
 
 
 def canvas(w, h):
@@ -74,8 +76,8 @@ def store(ax, cx, cy, w, h, sid, text):
 
 
 def legend_dfd(ax, x, y):
-    items = [("Input flow (data entered by the student)", BLUE), ("Output flow (data shown to the student)", GREEN),
-             ("Storage flow (data read from or written to files)", ORANGE), ("Internal flow between processes", GREY)]
+    items = [("Input flow (data entered by the user)", IN_C), ("Output flow (data shown to the user)", OUT_C),
+             ("Storage flow (data read from or written to files)", STORE_C), ("Internal flow between processes", GREY)]
     for i, (t, c) in enumerate(items):
         yy = y - i * 0.26
         ax.plot([x, x + 0.45], [yy, yy], color=c, lw=2.2)
@@ -87,17 +89,17 @@ def dfd0():
     W, H = 10.6, 5.6
     fig, ax = canvas(W, H)
     label(ax, 0.3, H - 0.3, "DFD level 0 (context diagram), Gane-Sarson notation", size=12, ha="left", weight="bold")
-    entity(ax, 1.3, 3.1, 1.8, 2.6, "Student")
+    entity(ax, 1.3, 3.1, 1.8, 2.6, "Student /\nteacher")
     process(ax, 5.4, 3.1, 3.0, 2.6, "0", "Concept Map &\nGap Checker")
     entity(ax, 9.35, 3.1, 2.0, 1.3, "LLM service\n(optional)", dashed=True)
-    # student -> system (input, blue)
-    arrow(ax, [(2.2, 3.95), (3.9, 3.95)], BLUE, "notes, graph edits", (3.05, 4.13))
-    arrow(ax, [(2.2, 3.5), (3.9, 3.5)], BLUE, "answers + confidence", (3.05, 3.68))
-    arrow(ax, [(2.2, 3.05), (3.9, 3.05)], BLUE, "requests: question,\nreport, explain", (3.05, 3.31))
-    # system -> student (output, green)
-    arrow(ax, [(3.9, 2.6), (2.2, 2.6)], GREEN, "map with status colours", (3.05, 2.78))
-    arrow(ax, [(3.9, 2.2), (2.2, 2.2)], GREEN, "question, reason, result", (3.05, 2.38))
-    arrow(ax, [(3.9, 1.8), (2.2, 1.8)], GREEN, "gap report, explanations", (3.05, 1.98))
+    # student -> system (input)
+    arrow(ax, [(2.2, 3.95), (3.9, 3.95)], IN_C, "notes, graph edits", (3.05, 4.13))
+    arrow(ax, [(2.2, 3.5), (3.9, 3.5)], IN_C, "answers + confidence", (3.05, 3.68))
+    arrow(ax, [(2.2, 3.05), (3.9, 3.05)], IN_C, "requests: question,\nreport, explain", (3.05, 3.31))
+    # system -> student (output)
+    arrow(ax, [(3.9, 2.6), (2.2, 2.6)], OUT_C, "map with status colours", (3.05, 2.78))
+    arrow(ax, [(3.9, 2.2), (2.2, 2.2)], OUT_C, "question, reason, result", (3.05, 2.38))
+    arrow(ax, [(3.9, 1.8), (2.2, 1.8)], OUT_C, "gap report, explanations", (3.05, 1.98))
     # system <-> LLM (optional)
     arrow(ax, [(6.9, 3.4), (8.35, 3.4)], GREY, "concept titles +\ndescriptions", (7.62, 3.85), dashed=True)
     arrow(ax, [(8.35, 2.8), (6.9, 2.8)], GREY, "plain-language\ntext", (7.62, 2.4), dashed=True)
@@ -112,7 +114,7 @@ def dfd1():
     W, H = 14.8, 9.6
     fig, ax = canvas(W, H)
     label(ax, 0.3, H - 0.3, "DFD level 1, Gane-Sarson notation", size=12, ha="left", weight="bold")
-    entity(ax, 1.2, 5.0, 1.5, 7.4, "Student")
+    entity(ax, 1.2, 5.0, 1.5, 7.4, "Student /\nteacher")
     process(ax, 5.0, 8.0, 3.0, 1.3, "1.0", "Import and\nmanage graphs")
     process(ax, 5.0, 5.8, 3.0, 1.3, "2.0", "Quiz and\ncheck answers")
     process(ax, 5.0, 3.6, 3.0, 1.3, "3.0", "Calculate mastery,\nsuspicion and gaps")
@@ -123,29 +125,29 @@ def dfd1():
     entity(ax, 13.3, 1.8, 2.0, 1.1, "LLM service\n(optional)", dashed=True)
 
     # student <-> processes: one pair of horizontal arrows per process
-    arrow(ax, [(1.95, 8.35), (3.5, 8.35)], BLUE, "notes,\ngraph edits", (2.72, 8.78))
-    arrow(ax, [(3.5, 7.75), (1.95, 7.75)], GREEN, "import result,\nwarnings", (2.72, 7.32))
-    arrow(ax, [(1.95, 6.15), (3.5, 6.15)], BLUE, "answer,\nconfidence", (2.72, 6.58))
-    arrow(ax, [(3.5, 5.55), (1.95, 5.55)], GREEN, "question, reason,\nresult", (2.72, 5.1))
-    arrow(ax, [(1.95, 3.95), (3.5, 3.95)], BLUE, "map / report\nrequest", (2.72, 4.38))
-    arrow(ax, [(3.5, 3.35), (1.95, 3.35)], GREEN, "statuses, mastery,\ngap report", (2.72, 2.92))
-    arrow(ax, [(1.95, 1.95), (3.5, 1.95)], BLUE, "explain\nrequest", (2.72, 2.38))
-    arrow(ax, [(3.5, 1.2), (1.95, 1.2)], GREEN, "explanation", (2.72, 0.95))
+    arrow(ax, [(1.95, 8.35), (3.5, 8.35)], IN_C, "notes,\ngraph edits", (2.72, 8.78))
+    arrow(ax, [(3.5, 7.75), (1.95, 7.75)], OUT_C, "import result,\nwarnings", (2.72, 7.32))
+    arrow(ax, [(1.95, 6.15), (3.5, 6.15)], IN_C, "answer,\nconfidence", (2.72, 6.58))
+    arrow(ax, [(3.5, 5.55), (1.95, 5.55)], OUT_C, "question, reason,\nresult", (2.72, 5.1))
+    arrow(ax, [(1.95, 3.95), (3.5, 3.95)], IN_C, "map / report\nrequest", (2.72, 4.38))
+    arrow(ax, [(3.5, 3.35), (1.95, 3.35)], OUT_C, "statuses, mastery,\ngap report", (2.72, 2.92))
+    arrow(ax, [(1.95, 1.95), (3.5, 1.95)], IN_C, "explain\nrequest", (2.72, 2.38))
+    arrow(ax, [(3.5, 1.2), (1.95, 1.2)], OUT_C, "explanation", (2.72, 0.95))
     # 1.0 <-> D1
-    arrow(ax, [(6.5, 8.2), (9.2, 8.2)], ORANGE, "save graph", (7.85, 8.42))
-    arrow(ax, [(9.2, 7.8), (6.5, 7.8)], ORANGE, "load graph", (7.85, 7.58))
+    arrow(ax, [(6.5, 8.2), (9.2, 8.2)], STORE_C, "save graph", (7.85, 8.42))
+    arrow(ax, [(9.2, 7.8), (6.5, 7.8)], STORE_C, "load graph", (7.85, 7.58))
     # 2.0 -> D1 (questions), 2.0 -> D2 (new attempt)
-    arrow(ax, [(6.5, 6.2), (9.5, 6.2), (9.5, 7.6)], ORANGE, "read questions", (8.0, 6.42))
-    arrow(ax, [(6.5, 5.4), (11.0, 5.4), (11.0, 5.1)], ORANGE, "save new attempt", (8.4, 5.62))
+    arrow(ax, [(6.5, 6.2), (9.5, 6.2), (9.5, 7.6)], STORE_C, "read questions", (8.0, 6.42))
+    arrow(ax, [(6.5, 5.4), (11.0, 5.4), (11.0, 5.1)], STORE_C, "save new attempt", (8.4, 5.62))
     # 3.0 reads D2 and D1, and feeds 2.0 and 4.0
-    arrow(ax, [(10.1, 4.3), (8.5, 4.3), (8.5, 3.9), (6.5, 3.9)], ORANGE, "read attempts", (9.3, 4.55))
-    arrow(ax, [(12.4, 8.0), (13.5, 8.0), (13.5, 3.25), (6.5, 3.25)], ORANGE, "read graph", (10.7, 3.43))
+    arrow(ax, [(10.1, 4.3), (8.5, 4.3), (8.5, 3.9), (6.5, 3.9)], STORE_C, "read attempts", (9.3, 4.55))
+    arrow(ax, [(12.4, 8.0), (13.5, 8.0), (13.5, 3.25), (6.5, 3.25)], STORE_C, "read graph", (10.7, 3.43))
     arrow(ax, [(5.0, 4.25), (5.0, 5.15)], GREY, "priorities,\nstatuses", (5.95, 4.7))
     arrow(ax, [(5.0, 2.95), (5.0, 2.3)], GREY, "statuses, weak spots", (6.55, 2.62))
     # 4.0 <-> D3, LLM
-    arrow(ax, [(6.5, 1.15), (7.9, 1.15)], ORANGE, None)
-    arrow(ax, [(7.9, 0.85), (6.5, 0.85)], ORANGE, None)
-    label(ax, 7.2, 0.5, "save / load\ncached text", size=7.8, color=ORANGE, bg="white")
+    arrow(ax, [(6.5, 1.15), (7.9, 1.15)], STORE_C, None)
+    arrow(ax, [(7.9, 0.85), (6.5, 0.85)], STORE_C, None)
+    label(ax, 7.2, 0.5, "save / load\ncached text", size=7.8, color=STORE_C, bg="white")
     arrow(ax, [(6.5, 1.95), (12.3, 1.95)], GREY, "concept titles + descriptions", (9.9, 2.17), dashed=True)
     arrow(ax, [(12.3, 1.65), (6.5, 1.65)], GREY, "plain-language text", (11.3, 1.43), dashed=True)
     label(ax, 14.0, 9.0, "Deleting a graph, or importing over it, also clears its attempts (flow 1.0 to D2 not drawn).",
@@ -224,10 +226,10 @@ def flow_answer():
     arrow(ax, [(X + 0.95, ys["cont"]), (8.3, ys["cont"]), (8.3, ys["pick"]), (X + W1 / 2, ys["pick"])], INK, "Yes", (7.4, ys["cont"] + 0.2))
     box(ax, 1.2, ys["cont"], 1.3, 0.45, "End", "term")
     arrow(ax, [(X - 0.95, ys["cont"]), (1.2 + 0.65, ys["cont"])], INK, "No", (2.6, ys["cont"] + 0.2))
-    for k, t, c in (("show", "OUTPUT", GREEN), ("enter", "INPUT", BLUE), ("check", "PROCESSING", GREY), ("save", "STORAGE", ORANGE),
+    for k, t, c in (("show", "OUTPUT", OUT_C), ("enter", "INPUT", IN_C), ("check", "PROCESSING", GREY), ("save", "STORAGE", STORE_C),
                     ("mast", "PROCESSING", GREY)):
         role(ax, 6.45, ys[k], t, c)
-    role(ax, 6.45, ys["res"] + 0.0, "OUTPUT", GREEN)
+    role(ax, 6.45, ys["res"] + 0.0, "OUTPUT", OUT_C)
     fig.savefig(OUT / "flow_answer.png", dpi=200, facecolor="white")
     plt.close(fig)
 
@@ -272,8 +274,8 @@ def flow_import():
         ax.plot([RX + 1.3 + 0.32, xr], [ys[k], ys[k]], color=INK, lw=1.5, zorder=2)
     ax.plot([xr, xr], [ys["d3"], ys["d1"]], color=INK, lw=1.5, zorder=2)
     arrow(ax, [(xr, ys["d3"]), (xr, ys["end"]), (X + 0.75, ys["end"])], INK)
-    for k, t, c in (("inp", "INPUT", BLUE), ("parse", "PROCESSING", GREY), ("req", "PROCESSING", GREY), ("save", "STORAGE", ORANGE),
-                    ("out", "OUTPUT", GREEN)):
+    for k, t, c in (("inp", "INPUT", IN_C), ("parse", "PROCESSING", GREY), ("req", "PROCESSING", GREY), ("save", "STORAGE", STORE_C),
+                    ("out", "OUTPUT", OUT_C)):
         role(ax, 0.2, ys[k] + (0.0), t, c)
     fig.savefig(OUT / "flow_import.png", dpi=200, facecolor="white")
     plt.close(fig)

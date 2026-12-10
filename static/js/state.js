@@ -11,10 +11,10 @@ export const state = {
 };
 
 export const STATUS = {
-  unchecked: { label: 'Unchecked', color: '#a7b0c0' },
-  weak:      { label: 'Gap',      color: '#e0554f' },
-  medium:    { label: 'Medium',      color: '#e5a823' },
-  strong:    { label: 'Mastered',     color: '#34a370' },
+  unchecked: { label: 'Unchecked', color: '#b4ab9e' },
+  weak:      { label: 'Gap',      color: '#c8473d' },
+  medium:    { label: 'Medium',      color: '#d9a21b' },
+  strong:    { label: 'Mastered',     color: '#5a9a3d' },
 };
 
 export const QTYPES = {

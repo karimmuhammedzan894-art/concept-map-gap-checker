@@ -20,19 +20,19 @@ export function createMap(container, { onNode, onEdge, onBackground } = {}) {
     style: [
       { selector: 'node', style: {
         'background-color': 'data(color)', 'width': 'data(size)', 'height': 'data(size)',
-        'label': 'data(label)', 'font-size': 12, 'font-family': 'Inter, system-ui, sans-serif', 'font-weight': 500, 'color': '#1a2233',
+        'label': 'data(label)', 'font-size': 12, 'font-family': '"Source Sans 3", system-ui, sans-serif', 'font-weight': 500, 'color': '#2a2520',
         'text-valign': 'bottom', 'text-margin-y': 6, 'text-wrap': 'wrap', 'text-max-width': 110,
-        'text-background-color': '#ffffff', 'text-background-opacity': 0.85, 'text-background-padding': 2, 'text-background-shape': 'roundrectangle',
-        'border-width': 3, 'border-color': '#ffffff', 'overlay-opacity': 0 } },
-      { selector: 'node[?suspicion]', style: { 'border-width': 4, 'border-color': '#f08a24', 'border-style': 'dashed' } },
-      { selector: 'node.current', style: { 'border-width': 5, 'border-color': '#3651d4', 'border-style': 'solid' } },
-      { selector: 'node:selected', style: { 'border-width': 4, 'border-color': '#3651d4', 'border-style': 'solid' } },
+        'text-background-color': '#fffdf8', 'text-background-opacity': 0.85, 'text-background-padding': 2, 'text-background-shape': 'roundrectangle',
+        'border-width': 3, 'border-color': '#fffdf8', 'overlay-opacity': 0 } },
+      { selector: 'node[?suspicion]', style: { 'border-width': 4, 'border-color': '#e07b1a', 'border-style': 'dashed' } },
+      { selector: 'node.current', style: { 'border-width': 5, 'border-color': '#1f6a73', 'border-style': 'solid' } },
+      { selector: 'node:selected', style: { 'border-width': 4, 'border-color': '#1f6a73', 'border-style': 'solid' } },
       { selector: 'edge', style: {
-        'width': 1.8, 'line-color': '#b6bfd1', 'target-arrow-color': '#b6bfd1',
+        'width': 1.8, 'line-color': '#bdb2a0', 'target-arrow-color': '#bdb2a0',
         'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'arrow-scale': 1.1 } },
-      { selector: 'edge:selected', style: { 'line-color': '#3651d4', 'target-arrow-color': '#3651d4', 'width': 3 } },
-      { selector: '.cycle', style: { 'line-color': '#e0554f', 'target-arrow-color': '#e0554f', 'width': 4,
-                                    'border-color': '#e0554f', 'border-width': 5 } },
+      { selector: 'edge:selected', style: { 'line-color': '#1f6a73', 'target-arrow-color': '#1f6a73', 'width': 3 } },
+      { selector: '.cycle', style: { 'line-color': '#c8473d', 'target-arrow-color': '#c8473d', 'width': 4,
+                                    'border-color': '#c8473d', 'border-width': 5 } },
     ],
   });
 
